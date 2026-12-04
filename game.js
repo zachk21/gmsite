@@ -49,4 +49,13 @@ window.games = [
   date: "2026-12-04",
   new: true
 }
+  {
+  name: "Ragdoll Archers Arena",
+  description: "Battle with physics-based archers in a colorful arena!",
+  category: "Action",
+  file: "ragdoll-archers/index.html",
+  icon: "🏹",
+  date: "2026-12-04",
+  new: true
+}
   ];
