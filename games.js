@@ -58,4 +58,13 @@ window.games = [
     date: "2026-12-04",
     new: true
   }
+  {
+  name: "One More Attempt",
+  description: "A challenging 15-level platform game. Jump, dodge obstacles, and reach the exit!",
+  category: "Arcade",
+  file: "https://lolbeans192.github.io/one-more-attempt/",
+  icon: "🟦",
+  date: "2026-12-04",
+  new: true
+}
 ];
