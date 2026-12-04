@@ -11,7 +11,7 @@ body{margin:0;background:#080b19;color:white;font-family:Arial;text-align:center
 header{padding:15px;background:#0d1530;border-bottom:1px solid #28406c}
 h1{margin:4px;color:#42eaff;font-size:38px;letter-spacing:3px;text-shadow:0 0 18px #00cfff}
 nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:15px}
-button,select{border:1px solid #3c5487;border-radius:8px;padding:11px 16px;background:#142344;color:white;font-weight:bold;cursor:pointer}
+button{border:1px solid #3c5487;border-radius:8px;padding:11px 16px;background:#142344;color:white;font-weight:bold;cursor:pointer}
 button:hover{background:#24518a}
 button:disabled{opacity:.4;cursor:not-allowed}
 button.active{background:#087eae;border-color:#42eaff}
@@ -111,7 +111,7 @@ const levelNames=[
  "Star Jumper","Galaxy Drive","Cosmic Chaos","Dark Matter","Ultimate Dimension"
 ];
 
-const levelSpeeds=Array.from({length:20},(_,i)=>360+i*12);
+const levelSpeeds=Array.from({length:20},(_,i)=>360+i*10);
 
 const levelDifficulties=[
  "Easy","Easy","Normal","Normal","Hard",
@@ -130,47 +130,54 @@ function generateLevel(index){
  }
 
  const difficulty=index/19;
- let position=480;
+ let position=520;
 
  while(position<levelLength-300){
   const roll=random();
 
-  if(roll<0.48){
-   const count=index<4?1:1+Math.floor(random()*Math.min(3,1+index/5));
-
+  if(roll<0.43){
+   const count=index<5?1:1+Math.floor(random()*Math.min(3,1+index/7));
    for(let j=0;j<count;j++){
     result.push([position+j*40,"spike"]);
    }
-
-   position+=250-difficulty*55;
-  }else if(roll<0.72){
+   position+=300-difficulty*50;
+  }else if(roll<0.67){
    result.push([position,"block"]);
-   position+=300-difficulty*55;
-  }else if(roll<0.88){
+   position+=350-difficulty*40;
+  }else if(roll<0.85){
    result.push([position,"pad"]);
-   position+=320-difficulty*45;
+   position+=370-difficulty*40;
   }else{
    result.push([position,"coin"]);
-   position+=230;
+   position+=260;
   }
 
-  if(random()<0.3){
-   result.push([position+70,"coin"]);
+  if(random()<0.25){
+   result.push([position+80,"coin"]);
   }
- }
-
- if((index+1)%5===0){
-  result.push([4400,"spike"]);
-  result.push([4440,"spike"]);
-  result.push([4480,"spike"]);
-  result.push([4650,"block"]);
-  result.push([4850,"coin"]);
  }
 
  return result.sort((a,b)=>a[0]-b[0]);
 }
 
 const levelObstacles=Array.from({length:20},(_,i)=>generateLevel(i));
+
+// Level 5 has a deliberately easier, hand-designed layout.
+levelObstacles[4]=[
+ [650,"spike"],
+ [1050,"spike"],
+ [1450,"block"],
+ [1850,"spike"],
+ [1890,"spike"],
+ [2300,"coin"],
+ [2650,"pad"],
+ [3100,"spike"],
+ [3500,"block"],
+ [3900,"coin"],
+ [4250,"spike"],
+ [4650,"block"],
+ [4900,"coin"]
+];
 
 let data;
 try{
@@ -186,6 +193,12 @@ data.unlocked=Math.max(1,Math.min(20,Number(data.unlocked)||1));
 data.skin=Number(data.skin)||0;
 if(!Array.isArray(data.skins))data.skins=[0];
 if(!Array.isArray(data.custom))data.custom=[];
+
+// Migrate old progress: if level 5 was unlocked, unlock level 6 too.
+if(data.unlocked>=5){
+ data.unlocked=Math.max(data.unlocked,6);
+}
+save();
 
 function save(){
  try{
@@ -240,14 +253,12 @@ function drawLevels(){
   $("levelCards").appendChild(heading);
 
   for(let i=world*5;i<world*5+5;i++){
-   const name=levelNames[i];
    const unlocked=i<data.unlocked;
-
    const card=document.createElement("div");
    card.className="card";
 
    const title=document.createElement("h3");
-   title.textContent=(i+1)+". "+name;
+   title.textContent=(i+1)+". "+levelNames[i];
 
    const difficulty=document.createElement("p");
    difficulty.textContent=levelDifficulties[i];
@@ -306,7 +317,6 @@ function drawSkins(){
     alert("You need more coins!");
     return;
    }
-
    save();
    drawSkins();
   });
@@ -325,13 +335,11 @@ function makeObjects(){
 
  if(!customMode){
   const extra=[];
-
   objects.forEach((o,i)=>{
    if(o.type!=="coin"&&i%4===2){
-    extra.push({x:o.x+110,type:"coin",id:1000+i,used:false});
+    extra.push({x:o.x+120,type:"coin",id:1000+i,used:false});
    }
   });
-
   objects.push(...extra);
  }
 }
@@ -353,6 +361,7 @@ function startGame(){
  $("status").textContent="Good luck!";
 }
 
+// Shorter, lower, more controlled jumps.
 function jump(){
  if(state!=="running"){
   startGame();
@@ -360,7 +369,7 @@ function jump(){
  }
 
  if(player.grounded){
-  player.vy=-760;
+  player.vy=-570;
   player.grounded=false;
  }
 }
@@ -404,7 +413,7 @@ function update(dt){
  const speed=customMode?390:levelSpeeds[currentLevel];
 
  player.x+=speed*dt;
- player.vy+=1900*dt;
+ player.vy+=2100*dt;
  player.y+=player.vy*dt;
 
  if(player.y+player.size>=ground){
@@ -431,7 +440,6 @@ function update(dt){
 
   if(o.type==="coin"){
    const cb={x:o.x,y:ground-75,w:25,h:25};
-
    if(collision(box,cb)){
     o.used=true;
     runCoins++;
@@ -440,26 +448,17 @@ function update(dt){
    }
   }else if(o.type==="pad"){
    const pb={x:o.x,y:ground-12,w:42,h:12};
-
    if(collision(box,pb)&&player.vy>=0){
-    player.vy=-1050;
+    player.vy=-850;
     player.grounded=false;
     o.used=true;
    }
   }else if(o.type==="block"){
    const ob={x:o.x,y:ground-48,w:42,h:48};
-
-   if(collision(box,ob)){
-    die();
-    break;
-   }
+   if(collision(box,ob)){die();break}
   }else if(o.type==="spike"){
    const ob={x:o.x+9,y:ground-27,w:20,h:25};
-
-   if(collision(box,ob)){
-    die();
-    break;
-   }
+   if(collision(box,ob)){die();break}
   }
  }
 
@@ -472,7 +471,6 @@ function update(dt){
   }
 
   save();
-
   $("status").textContent="LEVEL COMPLETE! You collected "+runCoins+" coins!";
 
   if(!customMode)drawLevels();
@@ -576,7 +574,6 @@ function draw(){
  ctx.rotate(player.rotation);
 
  const skin=skinList[data.skin]||skinList[0];
-
  ctx.fillStyle=skin.color==="rainbow"
   ?"hsl("+Date.now()/10%360+",100%,60%)"
   :skin.color;
@@ -657,7 +654,6 @@ document.addEventListener("keydown",e=>{
   e.preventDefault();
   if(!e.repeat)jump();
  }
-
  if(e.code==="KeyR")startGame();
 });
 
@@ -665,11 +661,9 @@ document.addEventListener("keydown",e=>{
 
 function chooseTool(t){
  tool=t;
-
  ["Spike","Block","Pad","Coin","Erase"].forEach(n=>{
   $("tool"+n).classList.remove("active");
  });
-
  $("tool"+t[0].toUpperCase()+t.slice(1)).classList.add("active");
 }
 
@@ -694,7 +688,6 @@ function drawEditor(){
 
  editorObjects.forEach(o=>{
   const x=o.x-editorOffset;
-
   if(x<-50||x>1000)return;
 
   if(o.type==="spike"){
@@ -732,10 +725,7 @@ $("editorCanvas").addEventListener("pointerdown",e=>{
  if(tool==="erase"){
   editorObjects=editorObjects.filter(o=>Math.abs(o.x-x)>35);
  }else{
-  editorObjects.push({
-   x:Math.round(x/40)*40,
-   type:tool
-  });
+  editorObjects.push({x:Math.round(x/40)*40,type:tool});
  }
 
  drawEditor();
@@ -758,7 +748,6 @@ function playCustom(){
   $("editorStatus").textContent="Place some objects first!";
   return;
  }
-
  saveCustom();
  customMode=true;
  showPanel("game");
@@ -778,7 +767,6 @@ drawSkins();
 drawEditor();
 showPanel("levels");
 requestAnimationFrame(loop);
-
 </script>
 </body>
 </html>
