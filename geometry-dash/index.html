@@ -29,6 +29,7 @@ canvas{width:min(960px,96%);display:block;margin:15px auto;background:#10183a;bo
 .coin{color:#ffd54b}
 #levelCards .card{transition:.2s}
 #levelCards .card:hover{border-color:#42eaff;transform:translateY(-3px)}
+.world-heading{grid-column:1/-1;text-align:left;padding:12px;background:#18294d;border-radius:9px;margin-top:12px;color:#42eaff}
 </style>
 </head>
 <body>
@@ -47,7 +48,7 @@ canvas{width:min(960px,96%);display:block;margin:15px auto;background:#10183a;bo
 
 <div class="panel active" id="levels">
 <h2>Choose Your Level</h2>
-<p class="small">Complete levels to unlock the next challenge.</p>
+<p class="small">20 levels. 4 worlds. One ultimate challenge.</p>
 <div class="card-grid" id="levelCards"></div>
 </div>
 
@@ -96,35 +97,102 @@ const ctx=canvas.getContext("2d");
 const ground=350;
 const levelLength=5200;
 
-const levelNames=["First Steps","Neon Rush","Purple Panic","Skyline","Final Pulse"];
-const levelSpeeds=[360,400,440,475,510];
-const levelDifficulties=["Easy","Normal","Hard","Expert","Extreme"];
-
-const levelObstacles=[
- [[650,"spike"],[900,"spike"],[940,"spike"],[1200,"block"],[1450,"spike"],[1490,"spike"],[1800,"pad"],[2050,"spike"],[2090,"spike"],[2400,"block"],[2700,"spike"],[2740,"spike"],[3000,"coin"],[3300,"pad"],[3600,"spike"],[3640,"spike"],[4000,"block"],[4300,"spike"],[4340,"spike"],[4650,"coin"]],
- [[550,"spike"],[590,"spike"],[850,"block"],[1100,"pad"],[1350,"spike"],[1390,"spike"],[1430,"spike"],[1750,"coin"],[1950,"block"],[2200,"spike"],[2240,"spike"],[2500,"pad"],[2800,"block"],[3100,"spike"],[3140,"spike"],[3400,"coin"],[3700,"spike"],[3740,"spike"],[4000,"block"],[4350,"spike"],[4390,"spike"],[4700,"pad"]],
- [[500,"spike"],[540,"spike"],[580,"spike"],[850,"block"],[1100,"spike"],[1140,"spike"],[1400,"pad"],[1650,"block"],[1900,"spike"],[1940,"spike"],[1980,"spike"],[2300,"coin"],[2500,"block"],[2800,"pad"],[3100,"spike"],[3140,"spike"],[3180,"spike"],[3500,"block"],[3800,"spike"],[3840,"spike"],[4200,"coin"],[4500,"spike"],[4540,"spike"]],
- [[500,"block"],[750,"spike"],[790,"spike"],[1050,"pad"],[1300,"spike"],[1340,"spike"],[1380,"spike"],[1700,"block"],[1950,"coin"],[2200,"spike"],[2240,"spike"],[2500,"pad"],[2800,"block"],[3100,"spike"],[3140,"spike"],[3180,"spike"],[3500,"coin"],[3750,"block"],[4050,"spike"],[4090,"spike"],[4400,"pad"],[4700,"spike"],[4740,"spike"]],
- [[450,"spike"],[490,"spike"],[530,"spike"],[800,"block"],[1050,"pad"],[1300,"spike"],[1340,"spike"],[1380,"spike"],[1700,"block"],[1950,"spike"],[1990,"spike"],[2300,"pad"],[2600,"block"],[2900,"spike"],[2940,"spike"],[2980,"spike"],[3300,"coin"],[3500,"block"],[3800,"pad"],[4100,"spike"],[4140,"spike"],[4180,"spike"],[4500,"block"],[4750,"spike"],[4790,"spike"]]
+const worlds=[
+ {name:"NEON CITY",colors:["#111c48","#17102e"],accent:"#36eaff"},
+ {name:"CYBER ZONE",colors:["#30105c","#100d35"],accent:"#d56cff"},
+ {name:"INFERNO",colors:["#651c18","#250b16"],accent:"#ff7043"},
+ {name:"COSMIC CHAOS",colors:["#101044","#03030d"],accent:"#a58bff"}
 ];
+
+const levelNames=[
+ "First Steps","Neon Rush","Purple Panic","Skyline","Final Pulse",
+ "Cyber Highway","Digital Storm","Glitch City","Electric Dreams","Cyber Overload",
+ "Lava Run","Burning Path","Magma Madness","Inferno Rush","Volcanic Fury",
+ "Star Jumper","Galaxy Drive","Cosmic Chaos","Dark Matter","Ultimate Dimension"
+];
+
+const levelSpeeds=Array.from({length:20},(_,i)=>360+i*12);
+
+const levelDifficulties=[
+ "Easy","Easy","Normal","Normal","Hard",
+ "Hard","Hard","Expert","Expert","Extreme",
+ "Expert","Expert","Extreme","Extreme","Extreme",
+ "Extreme","Extreme","Insane","Insane","Ultimate"
+];
+
+function generateLevel(index){
+ const result=[];
+ let seed=(index+1)*12345;
+
+ function random(){
+  seed=(seed*16807)%2147483647;
+  return (seed-1)/2147483646;
+ }
+
+ const difficulty=index/19;
+ let position=480;
+
+ while(position<levelLength-300){
+  const roll=random();
+
+  if(roll<0.48){
+   const count=index<4?1:1+Math.floor(random()*Math.min(3,1+index/5));
+
+   for(let j=0;j<count;j++){
+    result.push([position+j*40,"spike"]);
+   }
+
+   position+=250-difficulty*55;
+  }else if(roll<0.72){
+   result.push([position,"block"]);
+   position+=300-difficulty*55;
+  }else if(roll<0.88){
+   result.push([position,"pad"]);
+   position+=320-difficulty*45;
+  }else{
+   result.push([position,"coin"]);
+   position+=230;
+  }
+
+  if(random()<0.3){
+   result.push([position+70,"coin"]);
+  }
+ }
+
+ if((index+1)%5===0){
+  result.push([4400,"spike"]);
+  result.push([4440,"spike"]);
+  result.push([4480,"spike"]);
+  result.push([4650,"block"]);
+  result.push([4850,"coin"]);
+ }
+
+ return result.sort((a,b)=>a[0]-b[0]);
+}
+
+const levelObstacles=Array.from({length:20},(_,i)=>generateLevel(i));
 
 let data;
 try{
  data=JSON.parse(localStorage.getItem("neonDashX")||"null");
 }catch(e){data=null}
 
-if(!data || typeof data!=="object"){
+if(!data||typeof data!=="object"){
  data={coins:0,unlocked:1,skin:0,skins:[0],custom:[]};
 }
 
 data.coins=Number(data.coins)||0;
-data.unlocked=Math.max(1,Math.min(5,Number(data.unlocked)||1));
+data.unlocked=Math.max(1,Math.min(20,Number(data.unlocked)||1));
 data.skin=Number(data.skin)||0;
 if(!Array.isArray(data.skins))data.skins=[0];
 if(!Array.isArray(data.custom))data.custom=[];
 
 function save(){
- localStorage.setItem("neonDashX",JSON.stringify(data));
+ try{
+  localStorage.setItem("neonDashX",JSON.stringify(data));
+ }catch(e){
+  console.warn("Could not save game progress.",e);
+ }
 }
 
 const skinList=[
@@ -146,7 +214,6 @@ let camera=0;
 let lastTime=0;
 let progress=0;
 let runCoins=0;
-
 let player={x:150,y:ground-34,vy:0,size:34,rotation:0,grounded:true};
 let particles=[];
 let tool="spike";
@@ -166,34 +233,43 @@ function showPanel(name){
 function drawLevels(){
  $("levelCards").innerHTML="";
 
- levelNames.forEach((name,i)=>{
-  const unlocked=i<data.unlocked;
-  const card=document.createElement("div");
-  card.className="card";
+ for(let world=0;world<4;world++){
+  const heading=document.createElement("div");
+  heading.className="world-heading";
+  heading.textContent="WORLD "+(world+1)+" — "+worlds[world].name;
+  $("levelCards").appendChild(heading);
 
-  const title=document.createElement("h3");
-  title.textContent=(i+1)+". "+name;
+  for(let i=world*5;i<world*5+5;i++){
+   const name=levelNames[i];
+   const unlocked=i<data.unlocked;
 
-  const difficulty=document.createElement("p");
-  difficulty.textContent=levelDifficulties[i];
+   const card=document.createElement("div");
+   card.className="card";
 
-  const lock=document.createElement("p");
-  lock.textContent=unlocked?"UNLOCKED":"LOCKED 🔒";
+   const title=document.createElement("h3");
+   title.textContent=(i+1)+". "+name;
 
-  const button=document.createElement("button");
-  button.textContent=unlocked?"PLAY LEVEL":"LOCKED";
-  button.disabled=!unlocked;
+   const difficulty=document.createElement("p");
+   difficulty.textContent=levelDifficulties[i];
 
-  button.addEventListener("click",()=>{
-   currentLevel=i;
-   customMode=false;
-   showPanel("game");
-   startGame();
-  });
+   const lock=document.createElement("p");
+   lock.textContent=unlocked?"UNLOCKED":"LOCKED 🔒";
 
-  card.append(title,difficulty,lock,button);
-  $("levelCards").appendChild(card);
- });
+   const button=document.createElement("button");
+   button.textContent=unlocked?"PLAY LEVEL":"LOCKED";
+   button.disabled=!unlocked;
+
+   button.addEventListener("click",()=>{
+    currentLevel=i;
+    customMode=false;
+    showPanel("game");
+    startGame();
+   });
+
+   card.append(title,difficulty,lock,button);
+   $("levelCards").appendChild(card);
+  }
+ }
 }
 
 function drawSkins(){
@@ -230,6 +306,7 @@ function drawSkins(){
     alert("You need more coins!");
     return;
    }
+
    save();
    drawSkins();
   });
@@ -248,11 +325,13 @@ function makeObjects(){
 
  if(!customMode){
   const extra=[];
+
   objects.forEach((o,i)=>{
-   if(o.type!=="coin" && i%4===2){
+   if(o.type!=="coin"&&i%4===2){
     extra.push({x:o.x+110,type:"coin",id:1000+i,used:false});
    }
   });
+
   objects.push(...extra);
  }
 }
@@ -265,7 +344,6 @@ function startGame(){
  progress=0;
  runCoins=0;
  particles=[];
-
  state="running";
 
  $("levelTitle").textContent=customMode
@@ -288,9 +366,9 @@ function jump(){
 }
 
 function collision(a,b){
- return a.x<b.x+b.w &&
- a.x+a.w>b.x &&
- a.y<b.y+b.h &&
+ return a.x<b.x+b.w&&
+ a.x+a.w>b.x&&
+ a.y<b.y+b.h&&
  a.y+a.h>b.y;
 }
 
@@ -306,6 +384,7 @@ function explode(x,y){
 }
 
 function die(){
+ if(state!=="running")return;
  state="dead";
  explode(player.x-camera,player.y);
  $("status").textContent="GAME OVER — "+progress+"% complete. Press restart to try again.";
@@ -352,6 +431,7 @@ function update(dt){
 
   if(o.type==="coin"){
    const cb={x:o.x,y:ground-75,w:25,h:25};
+
    if(collision(box,cb)){
     o.used=true;
     runCoins++;
@@ -360,6 +440,7 @@ function update(dt){
    }
   }else if(o.type==="pad"){
    const pb={x:o.x,y:ground-12,w:42,h:12};
+
    if(collision(box,pb)&&player.vy>=0){
     player.vy=-1050;
     player.grounded=false;
@@ -367,10 +448,18 @@ function update(dt){
    }
   }else if(o.type==="block"){
    const ob={x:o.x,y:ground-48,w:42,h:48};
-   if(collision(box,ob)){die();break}
+
+   if(collision(box,ob)){
+    die();
+    break;
+   }
   }else if(o.type==="spike"){
    const ob={x:o.x+9,y:ground-27,w:20,h:25};
-   if(collision(box,ob)){die();break}
+
+   if(collision(box,ob)){
+    die();
+    break;
+   }
   }
  }
 
@@ -379,7 +468,7 @@ function update(dt){
   progress=100;
 
   if(!customMode){
-   data.unlocked=Math.max(data.unlocked,Math.min(5,currentLevel+2));
+   data.unlocked=Math.max(data.unlocked,Math.min(20,currentLevel+2));
   }
 
   save();
@@ -391,14 +480,17 @@ function update(dt){
 }
 
 function background(){
+ const world=customMode?0:Math.floor(currentLevel/5);
+ const colors=worlds[world].colors;
+
  const gradient=ctx.createLinearGradient(0,0,0,440);
- gradient.addColorStop(0,"#111c48");
- gradient.addColorStop(1,"#17102e");
+ gradient.addColorStop(0,colors[0]);
+ gradient.addColorStop(1,colors[1]);
 
  ctx.fillStyle=gradient;
  ctx.fillRect(0,0,960,440);
 
- ctx.strokeStyle="#42639a";
+ ctx.strokeStyle=worlds[world].accent;
  ctx.globalAlpha=.25;
 
  for(let x=-camera*.25%50;x<960;x+=50){
@@ -425,8 +517,11 @@ function draw(){
  ctx.fillStyle="#111d40";
  ctx.fillRect(0,ground,960,90);
 
- ctx.fillStyle="#36eaff";
- ctx.shadowColor="#36eaff";
+ const world=customMode?0:Math.floor(currentLevel/5);
+ const accent=worlds[world].accent;
+
+ ctx.fillStyle=accent;
+ ctx.shadowColor=accent;
  ctx.shadowBlur=15;
  ctx.fillRect(0,ground,960,4);
  ctx.shadowBlur=0;
@@ -481,6 +576,7 @@ function draw(){
  ctx.rotate(player.rotation);
 
  const skin=skinList[data.skin]||skinList[0];
+
  ctx.fillStyle=skin.color==="rainbow"
   ?"hsl("+Date.now()/10%360+",100%,60%)"
   :skin.color;
@@ -502,7 +598,7 @@ function draw(){
 
  particles.forEach(p=>{
   ctx.globalAlpha=p.life;
-  ctx.fillStyle="#36eaff";
+  ctx.fillStyle=accent;
   ctx.fillRect(p.x,p.y,5,5);
  });
  ctx.globalAlpha=1;
@@ -510,7 +606,7 @@ function draw(){
  ctx.fillStyle="#293a61";
  ctx.fillRect(230,20,500,12);
 
- ctx.fillStyle="#34eaff";
+ ctx.fillStyle=accent;
  ctx.fillRect(230,20,500*progress/100,12);
 
  ctx.strokeStyle="white";
@@ -564,8 +660,6 @@ document.addEventListener("keydown",e=>{
 
  if(e.code==="KeyR")startGame();
 });
-
-requestAnimationFrame(loop);
 
 // LEVEL EDITOR
 
@@ -683,6 +777,7 @@ drawLevels();
 drawSkins();
 drawEditor();
 showPanel("levels");
+requestAnimationFrame(loop);
 
 </script>
 </body>
