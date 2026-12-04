@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ragdoll Archers Arena</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d1b;color:white;font-family:Arial;text-align:center}
+header{padding:18px;background:#111b35;border-bottom:1px solid #34517d}
+h1{margin:0;color:#55eaff;font-size:34px;text-shadow:0 0 15px #00bfff}
+p{color:#a9bad7}
+canvas{display:block;width:min(1000px,98%);margin:15px auto;border:2px solid #36517f;border-radius:12px;background:#9bd8ef;touch-action:none}
+button,select{padding:12px 18px;background:#17325a;color:white;border:1px solid #4775aa;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px}
+button:hover{background:#24639a}
+.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.info{display:flex;justify-content:center;gap:40px;flex-wrap:wrap}
+.info strong{color:#53eaff}
+.small{font-size:13px;color:#9eb2d4}
+</style>
+</head>
+<body>
+<header>
+<h1>RAGDOLL ARCHERS ARENA</h1>
+<p>Draw your bow. Aim carefully. Win the arena!</p>
+</header>
+
+<div class="controls">
+<select id="mode">
+<option value="cpu">Battle Computer</option>
+<option value="two">Two Players</option>
+</select>
+<select id="arena">
+<option value="day">Sunny Arena</option>
+<option value="sunset">Sunset Arena</option>
+<option value="night">Night Arena</option>
+</select>
+<button onclick="resetGame()">NEW MATCH</button>
+</div>
+
+<div class="info">
+<p>PLAYER 1: <strong id="hp1">100</strong> HP</p>
+<p>PLAYER 2: <strong id="hp2">100</strong> HP</p>
+<p>PLAYER 1 WINS: <strong id="wins">0</strong></p>
+</div>
+
+<canvas id="game" width="1000" height="520"></canvas>
+
+<div class="controls">
+<button onclick="firePlayer1()">PLAYER 1 FIRE</button>
+<button onclick="firePlayer2()">PLAYER 2 FIRE</button>
+</div>
+
+<p class="small">
+PLAYER 1: A / D to move, W to jump, hold mouse and release to shoot.<br>
+PLAYER 2: Arrow keys to move, Up to jump, hold Shift and release to shoot.<br>
+On mobile, drag from your archer toward your target and release.
+</p>
+<p id="message">Player 1: Aim and shoot!</p>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const W=1000,H=520,ground=440;
+let players=[],arrows=[],particles=[];
+let wins=0,gameOver=false;
+let mouse={x:750,y:200,down:false,startX:0,startY:0};
+let keys={};
+let last=0,mode="cpu";
+const gravity=850;
+
+function makePlayer(x,color,dir){
+ return {
+  x,y:ground-90,vx:0,vy:0,
+  color,dir,hp:100,
+  angle:-.35,
+  cooldown:0,
+  jumpReady:true,
+  bodyTilt:0
+ };
+}
+function resetGame(){
+ mode=document.getElementById("mode").value;
+ players=[makePlayer(180,"#29dfff",1),makePlayer(820,"#ff557d",-1)];
+ arrows=[];particles=[];gameOver=false;
+ document.getElementById("message").textContent="Player 1: Aim and shoot!";
+ updateUI();
+}
+function updateUI(){
+ document.getElementById("hp1").textContent=Math.max(0,Math.ceil(players[0].hp));
+ document.getElementById("hp2").textContent=Math.max(0,Math.ceil(players[1].hp));
+ document.getElementById("wins").textContent=wins;
+}
+function fire(p){
+ if(gameOver||p.cooldown>0)return;
+ let angle=p.angle;
+ let power=580;
+ arrows.push({
+  x:p.x+p.dir*25,y:p.y-42,
+  vx:Math.cos(angle)*power*p.dir,
+  vy:Math.sin(angle)*power,
+  owner:p,
+  life:3
+ });
+ p.cooldown=.55;
+}
+function firePlayer1(){fire(players[0])}
+function firePlayer2(){fire(players[1])}
+
+function jump(p){
+ if(p.jumpReady&&!gameOver){
+  p.vy=-390;
+  p.jumpReady=false;
+ }
+}
+
+function movePlayer(p,dt,index){
+ if(gameOver)return;
+ let left=index===0?"KeyA":"ArrowLeft";
+ let right=index===0?"KeyD":"ArrowRight";
+ let up=index===0?"KeyW":"ArrowUp";
+ if(keys[left])p.vx-=900*dt;
+ if(keys[right])p.vx+=900*dt;
+ if(keys[up]&&p.jumpReady)jump(p);
+ p.vx*=Math.pow(.88,dt*60);
+ p.vx=Math.max(-240,Math.min(240,p.vx));
+ p.x+=p.vx*dt;
+ p.vy+=gravity*dt;
+ p.y+=p.vy*dt;
+ if(p.y>=ground-90){
+  p.y=ground-90;p.vy=0;p.jumpReady=true;
+ }
+ p.x=Math.max(55,Math.min(945,p.x));
+ p.cooldown=Math.max(0,p.cooldown-dt);
+}
+
+function updateCPU(dt){
+ if(mode!=="cpu"||gameOver)return;
+ let cpu=players[1],target=players[0];
+ let dx=target.x-cpu.x;
+ cpu.dir=dx<0?-1:1;
+ cpu.angle=Math.atan2(
+  target.y-42-(cpu.y-42),
+  Math.abs(dx)
+ );
+ // Keep the computer moving and occasionally hopping.
+ if(Math.abs(dx)>320)cpu.vx+=cpu.dir*200*dt;
+ if(Math.abs(dx)<180)cpu.vx-=cpu.dir*200*dt;
+ if(cpu.y>=ground-90&&Math.random()<dt*.7)jump(cpu);
+ if(cpu.cooldown<=0){
+  fire(cpu);
+ }
+}
+
+function createBurst(x,y,color){
+ for(let i=0;i<9;i++){
+  particles.push({
+   x,y,
+   vx:(Math.random()-.5)*170,
+   vy:(Math.random()-.5)*170,
+   life:.5,color
+  });
+ }
+}
+function hitArrow(a,p){
+ let dx=a.x-p.x,dy=a.y-(p.y-42);
+ return Math.sqrt(dx*dx+dy*dy)<27;
+}
+function updateArrows(dt){
+ for(let a of arrows){
+  a.vy+=gravity*.65*dt;
+  a.x+=a.vx*dt;
+  a.y+=a.vy*dt;
+  a.life-=dt;
+  for(let p of players){
+   if(p===a.owner||p.hp<=0)continue;
+   if(hitArrow(a,p)&&a.life>0){
+    p.hp=Math.max(0,p.hp-18);
+    createBurst(a.x,a.y,p.color);
+    a.life=0;
+    p.vx+=Math.sign(a.vx)*65;
+    p.vy-=55;
+    updateUI();
+    if(p.hp<=0){
+     gameOver=true;
+     if(p===players[1])wins++;
+     document.getElementById("message").textContent=
+      (p===players[0]?"Player 2":"Player 1")+" wins the match!";
+     updateUI();
+    }
+    break;
+   }
+  }
+ }
+ arrows=arrows.filter(a=>a.life>0&&a.x>-30&&a.x<W+30&&a.y<H+50);
+}
+function updateParticles(dt){
+ particles.forEach(p=>{
+  p.x+=p.vx*dt;p.y+=p.vy*dt;
+  p.life-=dt;
+ });
+ particles=particles.filter(p=>p.life>0);
+}
+function update(dt){
+ if(!gameOver){
+  players.forEach((p,i)=>movePlayer(p,dt,i));
+  updateCPU(dt);
+  updateArrows(dt);
+ }
+ updateParticles(dt);
+}
+
+function drawBackground(){
+ let choice=document.getElementById("arena").value;
+ let colors={
+  day:["#8edcf2","#d8f4ff","#6dbb69"],
+  sunset:["#ed976e","#713d75","#4d8c70"],
+  night:["#111b43","#243d76","#244e56"]
+ }[choice];
+ let g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,colors[0]);g.addColorStop(.7,colors[1]);
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+
+ // Hills
+ ctx.fillStyle=colors[2];
+ ctx.beginPath();ctx.moveTo(0,390);
+ for(let x=0;x<=W;x+=100)
+  ctx.lineTo(x,350+Math.sin(x*.008)*30);
+ ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+
+ ctx.fillStyle="#457e46";ctx.fillRect(0,ground,W,H-ground);
+ ctx.fillStyle="#a9e47d";ctx.fillRect(0,ground,W,8);
+ for(let x=20;x<W;x+=55){
+  ctx.strokeStyle="#39703c";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x,ground+8);ctx.lineTo(x+8,ground+20);ctx.stroke();
+ }
+}
+function line(x1,y1,x2,y2,color,width){
+ ctx.strokeStyle=color;ctx.lineWidth=width;
+ ctx.lineCap="round";ctx.beginPath();
+ ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+}
+function drawPlayer(p){
+ let x=p.x,y=p.y;
+ // Simple physics-style articulated cartoon character.
+ let lean=Math.max(-.45,Math.min(.45,p.vx/500));
+ let headX=x+lean*10,headY=y-68;
+ let shoulderX=x,shoulderY=y-43;
+ let hipX=x,hipY=y-5;
+ let armX=shoulderX+p.dir*25;
+ let armY=shoulderY-8;
+
+ // Legs
+ line(hipX,hipY,hipX-13+p.vx*.025,ground-5,p.color,10);
+ line(hipX,hipY,hipX+13+p.vx*.025,ground-5,p.color,10);
+
+ // Body
+ line(shoulderX,shoulderY,hipX,hipY,p.color,15);
+
+ // Back arm
+ line(shoulderX,shoulderY,shoulderX-p.dir*23,shoulderY+20,"#263b61",8);
+
+ // Bow arm
+ line(shoulderX,shoulderY,armX,armY,p.color,8);
+
+ // Bow
+ let bowX=armX+p.dir*8;
+ ctx.strokeStyle="#704523";ctx.lineWidth=5;
+ ctx.beginPath();
+ ctx.moveTo(bowX,armY-24);
+ ctx.quadraticCurveTo(bowX+p.dir*30,armY,bowX,armY+24);
+ ctx.stroke();
+
+ // Bowstring
+ line(bowX,armY-24,bowX,armY+24,"#f7f4e9",1.5);
+
+ // Head
+ ctx.fillStyle="#ffd6aa";
+ ctx.beginPath();ctx.arc(headX,headY,17,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#9c624c";ctx.lineWidth=2;ctx.stroke();
+
+ // Face
+ ctx.fillStyle="#26314a";
+ ctx.beginPath();ctx.arc(headX+p.dir*6,headY-2,2.5,0,7);ctx.fill();
+
+ // Aim line
+ if(p===players[0]&&mouse.down&&!gameOver){
+  ctx.strokeStyle="#ffffff88";ctx.setLineDash([6,7]);
+  ctx.beginPath();ctx.moveTo(bowX,armY);ctx.lineTo(mouse.x,mouse.y);ctx.stroke();
+  ctx.setLineDash([]);
+ }
+}
+function drawArrows(){
+ arrows.forEach(a=>{
+  let angle=Math.atan2(a.vy,a.vx);
+  ctx.save();ctx.translate(a.x,a.y);ctx.rotate(angle);
+  line(-22,0,20,0,"#704523",4);
+  ctx.fillStyle="#e9edf7";ctx.beginPath();
+  ctx.moveTo(25,0);ctx.lineTo(14,-6);ctx.lineTo(14,6);ctx.fill();
+  ctx.restore();
+ });
+}
+function draw(){
+ drawBackground();
+ players.forEach(drawPlayer);
+ drawArrows();
+ particles.forEach(p=>{
+  ctx.globalAlpha=Math.max(0,p.life*2);
+  ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,4,0,7);ctx.fill();
+ });
+ ctx.globalAlpha=1;
+ if(mouse.down&&!gameOver){
+  ctx.strokeStyle="white";ctx.beginPath();ctx.arc(mouse.x,mouse.y,7,0,7);ctx.stroke();
+ }
+ if(gameOver){
+  ctx.fillStyle="#09132bcc";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="white";ctx.font="bold 43px Arial";ctx.textAlign="center";
+  ctx.fillText("MATCH OVER",W/2,230);
+  ctx.font="21px Arial";ctx.fillText("Press NEW MATCH to play again",W/2,275);
+ }
+}
+
+function loop(t){
+ let dt=Math.min((t-last)/1000||0,.03);last=t;
+ update(dt);draw();requestAnimationFrame(loop);
+}
+
+document.addEventListener("keydown",e=>{
+ keys[e.code]=true;
+ if(e.code==="ShiftLeft"||e.code==="ShiftRight")firePlayer2();
+});
+document.addEventListener("keyup",e=>keys[e.code]=false);
+
+canvas.addEventListener("pointerdown",e=>{
+ let r=canvas.getBoundingClientRect();
+ mouse.x=(e.clientX-r.left)*W/r.width;
+ mouse.y=(e.clientY-r.top)*H/r.height;
+ mouse.startX=mouse.x;mouse.startY=mouse.y;
+ mouse.down=true;
+ canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove",e=>{
+ if(!mouse.down)return;
+ let r=canvas.getBoundingClientRect();
+ mouse.x=(e.clientX-r.left)*W/r.width;
+ mouse.y=(e.clientY-r.top)*H/r.height;
+ let p=players[0];
+ let dx=mouse.x-(p.x+25),dy=mouse.y-(p.y-42);
+ p.angle=Math.atan2(dy,Math.abs(dx));
+});
+canvas.addEventListener("pointerup",()=>{
+ if(mouse.down){
+  let p=players[0];
+  if(mouse.startX===mouse.x&&mouse.startY===mouse.y){
+   p.angle=-.4;
+  }
+  fire(p);
+ }
+ mouse.down=false;
+});
+canvas.addEventListener("pointercancel",()=>mouse.down=false);
+document.getElementById("arena").addEventListener("change",drawBackground);
+
+resetGame();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
