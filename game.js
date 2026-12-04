@@ -39,5 +39,14 @@ window.games = [
     icon: "🎮",
     date: "2026-12-01",
     new: false
-  }
-];
+  },
+{
+  name: "Neon Dash X",
+  description: "Jump, collect coins, unlock skins, and build your own levels!",
+  category: "Arcade",
+  file: "geometry-dash/index.html",
+  icon: "🔷",
+  date: "2026-12-04",
+  new: true
+}
+  ];
