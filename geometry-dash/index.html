@@ -1,0 +1,341 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon Dash X</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b19;color:white;font-family:Arial;text-align:center}
+header{padding:15px;background:#0d1530;border-bottom:1px solid #28406c}
+h1{margin:4px;color:#42eaff;font-size:38px;letter-spacing:3px;text-shadow:0 0 18px #00cfff}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:15px}
+button,select,input{border:1px solid #3c5487;border-radius:8px;padding:11px 16px;background:#142344;color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#24518a}
+button.active{background:#087eae;border-color:#42eaff}
+.panel{display:none;padding:15px;max-width:1000px;margin:auto}
+.panel.active{display:block}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:20px 0}
+.card{background:#111d3a;border:1px solid #30466e;border-radius:12px;padding:18px}
+.card h3{margin:5px}
+.card p{color:#a9bad9;font-size:13px}
+canvas{width:min(960px,96%);display:block;margin:15px auto;background:#10183a;border:2px solid #35538b;border-radius:12px;touch-action:none}
+#status{color:#a9c7f5;min-height:24px}
+.editor-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:15px}
+#editorCanvas{background:#10183a}
+.small{font-size:13px;color:#9aadd0}
+.skin{font-size:38px}
+.coin{color:#ffd54b}
+</style>
+</head>
+<body>
+<header>
+<h1>NEON DASH X</h1>
+<div class="small">JUMP • COLLECT • CREATE • CONQUER</div>
+</header>
+
+<nav>
+<button onclick="showPanel('levels')">LEVELS</button>
+<button onclick="showPanel('skins')">CUBE SKINS</button>
+<button onclick="showPanel('editor')">LEVEL EDITOR</button>
+<button onclick="showPanel('game')">PLAY</button>
+</nav>
+
+<div class="panel active" id="levels">
+<h2>Choose Your Level</h2>
+<p class="small">Complete levels to unlock the next challenge.</p>
+<div class="card-grid" id="levelCards"></div>
+</div>
+
+<div class="panel" id="skins">
+<h2>Cube Shop</h2>
+<p>Coins: <span class="coin" id="coinCount">0</span> 🪙</p>
+<div class="card-grid" id="skinCards"></div>
+</div>
+
+<div class="panel" id="game">
+<h2 id="levelTitle">Level 1</h2>
+<p id="status">Press Start to begin!</p>
+<canvas id="gameCanvas" width="960" height="440"></canvas>
+<div class="editor-tools">
+<button onclick="startGame()">START / RESTART</button>
+<button onclick="jump()">JUMP</button>
+<button onclick="showPanel('levels')">LEVEL SELECT</button>
+</div>
+<p class="small">SPACE / UP / W / tap to jump • R to restart</p>
+</div>
+
+<div class="panel" id="editor">
+<h2>Custom Level Editor</h2>
+<p class="small">Select an object, then click the course to place it. Scroll horizontally to build farther.</p>
+<div class="editor-tools">
+<button onclick="chooseTool('spike')" id="toolSpike">▲ Spike</button>
+<button onclick="chooseTool('block')" id="toolBlock">■ Block</button>
+<button onclick="chooseTool('pad')" id="toolPad">⬆ Jump Pad</button>
+<button onclick="chooseTool('coin')" id="toolCoin">🪙 Coin</button>
+<button onclick="chooseTool('erase')" id="toolErase">Eraser</button>
+</div>
+<canvas id="editorCanvas" width="960" height="280"></canvas>
+<div class="editor-tools">
+<button onclick="saveCustom()">SAVE LEVEL</button>
+<button onclick="playCustom()">PLAY CUSTOM LEVEL</button>
+<button onclick="clearEditor()">CLEAR</button>
+</div>
+<p class="small" id="editorStatus">Your custom level is saved on this device.</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$("gameCanvas"),ctx=canvas.getContext("2d");
+const ground=350, levelLength=5200;
+const levelNames=["First Steps","Neon Rush","Purple Panic","Skyline","Final Pulse"];
+const levelSpeeds=[360,400,440,475,510];
+const levelDifficulties=["Easy","Normal","Hard","Expert","Extreme"];
+const levelObstacles=[
+ [[650,"spike"],[900,"spike"],[940,"spike"],[1200,"block"],[1450,"spike"],[1490,"spike"],[1800,"pad"],[2050,"spike"],[2090,"spike"],[2400,"block"],[2700,"spike"],[2740,"spike"],[3000,"coin"],[3300,"pad"],[3600,"spike"],[3640,"spike"],[4000,"block"],[4300,"spike"],[4340,"spike"],[4650,"coin"]],
+ [[550,"spike"],[590,"spike"],[850,"block"],[1100,"pad"],[1350,"spike"],[1390,"spike"],[1430,"spike"],[1750,"coin"],[1950,"block"],[2200,"spike"],[2240,"spike"],[2500,"pad"],[2800,"block"],[3100,"spike"],[3140,"spike"],[3400,"coin"],[3700,"spike"],[3740,"spike"],[4000,"block"],[4350,"spike"],[4390,"spike"],[4700,"pad"]],
+ [[500,"spike"],[540,"spike"],[580,"spike"],[850,"block"],[1100,"spike"],[1140,"spike"],[1400,"pad"],[1650,"block"],[1900,"spike"],[1940,"spike"],[1980,"spike"],[2300,"coin"],[2500,"block"],[2800,"pad"],[3100,"spike"],[3140,"spike"],[3180,"spike"],[3500,"block"],[3800,"spike"],[3840,"spike"],[4200,"coin"],[4500,"spike"],[4540,"spike"]],
+ [[500,"block"],[750,"spike"],[790,"spike"],[1050,"pad"],[1300,"spike"],[1340,"spike"],[1380,"spike"],[1700,"block"],[1950,"coin"],[2200,"spike"],[2240,"spike"],[2500,"pad"],[2800,"block"],[3100,"spike"],[3140,"spike"],[3180,"spike"],[3500,"coin"],[3750,"block"],[4050,"spike"],[4090,"spike"],[4400,"pad"],[4700,"spike"],[4740,"spike"]],
+ [[450,"spike"],[490,"spike"],[530,"spike"],[800,"block"],[1050,"pad"],[1300,"spike"],[1340,"spike"],[1380,"spike"],[1700,"block"],[1950,"spike"],[1990,"spike"],[2300,"pad"],[2600,"block"],[2900,"spike"],[2940,"spike"],[2980,"spike"],[3300,"coin"],[3500,"block"],[3800,"pad"],[4100,"spike"],[4140,"spike"],[4180,"spike"],[4500,"block"],[4750,"spike"],[4790,"spike"]]
+];
+
+let data=JSON.parse(localStorage.getItem("neonDashX")||"null")||{
+ coins:0,unlocked:1,skin:0,skins:[0],custom:[]
+};
+function save(){localStorage.setItem("neonDashX",JSON.stringify(data))}
+const skinList=[
+ {name:"Classic Cyan",color:"#27e8ff",price:0},
+ {name:"Hot Pink",color:"#ff4da6",price:20},
+ {name:"Golden",color:"#ffd447",price:40},
+ {name:"Lime",color:"#8bff50",price:60},
+ {name:"Royal Purple",color:"#b46cff",price:80},
+ {name:"Fire",color:"#ff7043",price:120},
+ {name:"Ice",color:"#d5f7ff",price:160},
+ {name:"Rainbow",color:"rainbow",price:250}
+];
+let currentLevel=0,objects=[],customMode=false;
+let state="ready",camera=0,last=0,progress=0,runCoins=0;
+let player={x:150,y:ground-34,vy:0,size:34,rotation:0,grounded:true};
+let particles=[],collected=new Set();
+let tool="spike",editorObjects=[],editorOffset=0;
+
+function showPanel(name){
+ document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+ $(name).classList.add("active");
+ if(name==="levels")drawLevels();
+ if(name==="skins")drawSkins();
+ if(name==="game")draw();
+ if(name==="editor")drawEditor();
+}
+function drawLevels(){
+ $("levelCards").innerHTML="";
+ levelNames.forEach((name,i)=>{
+  let unlocked=i<data.unlocked;
+  let c=document.createElement("div");c.className="card";
+  c.innerHTML=`<h3>${i+1}. ${name}</h3><p>${levelDifficulties[i]}</p><p>${unlocked?"UNLOCKED":"LOCKED 🔒"}</p>`;
+  let b=document.createElement("button");b.textContent=unlocked?"PLAY LEVEL":"LOCKED";
+  b.disabled=!unlocked;
+  b.onclick=()=>{currentLevel=i;customMode=false;showPanel("game");startGame()};
+  c.appendChild(b);$("levelCards").appendChild(c);
+ });
+}
+function drawSkins(){
+ $("coinCount").textContent=data.coins;
+ $("skinCards").innerHTML="";
+ skinList.forEach((s,i)=>{
+  let owned=data.skins.includes(i),c=document.createElement("div");
+  c.className="card";
+  let color=s.color==="rainbow"?"linear-gradient(90deg,red,orange,yellow,green,blue,purple)":s.color;
+  c.innerHTML=`<div class="skin" style="color:${s.color==="rainbow"?"white":s.color};text-shadow:0 0 15px ${s.color==="rainbow"?"white":s.color}">◆</div><h3>${s.name}</h3><p>${owned?"Owned":s.price+" coins"}</p>`;
+  let b=document.createElement("button");
+  b.textContent=owned?(data.skin===i?"EQUIPPED":"EQUIP"):"BUY";
+  b.onclick=()=>{
+   if(owned){data.skin=i}
+   else if(data.coins>=s.price){data.coins-=s.price;data.skins.push(i);data.skin=i}
+   else {alert("You need more coins!");return}
+   save();drawSkins();
+  };
+  c.appendChild(b);$("skinCards").appendChild(c);
+ });
+}
+function makeObjects(){
+ let source=customMode?data.custom:levelObstacles[currentLevel].map(([x,type])=>({x,type}));
+ objects=source.map((o,i)=>({...o,id:i,used:false}));
+ if(!customMode){
+  for(let i=0;i<objects.length;i++){
+   if(objects[i].type==="coin")continue;
+   // Coin rewards between obstacle groups
+   if(i%4===2)objects.push({x:objects[i].x+110,type:"coin",id:1000+i,used:false});
+  }
+ }
+}
+function startGame(){
+ makeObjects();
+ player={x:150,y:ground-34,vy:0,size:34,rotation:0,grounded:true};
+ camera=0;progress=0;runCoins=0;collected=new Set();particles=[];
+ state="running";
+ $("levelTitle").textContent=customMode?"Custom Level":`Level ${currentLevel+1}: ${levelNames[currentLevel]}`;
+ $("status").textContent="Good luck!";
+}
+function jump(){
+ if(state!=="running"){startGame();return}
+ if(player.grounded){player.vy=-760;player.grounded=false}
+}
+function collision(a,b){
+ return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+}
+function die(){
+ state="dead";explode(player.x-camera,player.y);
+ $("status").textContent=`GAME OVER — ${progress}% complete. Press restart to try again.`;
+}
+function explode(x,y){
+ for(let i=0;i<20;i++)particles.push({x,y,vx:(Math.random()-.5)*450,vy:(Math.random()-.5)*450,life:1});
+}
+function update(dt){
+ particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt*1.5});
+ particles=particles.filter(p=>p.life>0);
+ if(state!=="running")return;
+ let speed=customMode?390:levelSpeeds[currentLevel];
+ player.x+=speed*dt;
+ player.vy+=1900*dt;
+ player.y+=player.vy*dt;
+ if(player.y+player.size>=ground){player.y=ground-player.size;player.vy=0;player.grounded=true}
+ else player.grounded=false;
+ if(player.grounded)player.rotation=Math.round(player.rotation/(Math.PI/2))*(Math.PI/2);
+ else player.rotation+=5*dt;
+ camera=player.x-150;
+ progress=Math.min(100,Math.floor((player.x-150)/(levelLength-150)*100));
+ let box={x:player.x+5,y:player.y+5,w:24,h:24};
+ for(let o of objects){
+  if(o.used||Math.abs(o.x-player.x)>100)continue;
+  if(o.type==="coin"){
+   let cb={x:o.x,y:ground-75,w:25,h:25};
+   if(collision(box,cb)){
+    o.used=true;runCoins++;data.coins++;save();
+   }
+  } else if(o.type==="pad"){
+   let pb={x:o.x,y:ground-12,w:42,h:12};
+   if(collision(box,pb)&&player.vy>=0){
+    player.vy=-1050;player.grounded=false;o.used=true;
+   }
+  } else if(o.type==="block"){
+   let ob={x:o.x,y:ground-48,w:42,h:48};
+   if(collision(box,ob)){die();break}
+  } else if(o.type==="spike"){
+   let ob={x:o.x+9,y:ground-27,w:20,h:25};
+   if(collision(box,ob)){die();break}
+  }
+ }
+ if(player.x>=levelLength){
+  state="won";progress=100;
+  if(!customMode)data.unlocked=Math.max(data.unlocked,Math.min(5,currentLevel+2));
+  save();
+  $("status").textContent=`LEVEL COMPLETE! You collected ${runCoins} coins!`;
+  if(!customMode)drawLevels();
+ }
+}
+function background(){
+ let g=ctx.createLinearGradient(0,0,0,440);
+ g.addColorStop(0,"#111c48");g.addColorStop(1,"#17102e");
+ ctx.fillStyle=g;ctx.fillRect(0,0,960,440);
+ ctx.strokeStyle="#42639a";ctx.globalAlpha=.25;
+ for(let x=-camera*.25%50;x<960;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,440);ctx.stroke()}
+ for(let y=0;y<440;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(960,y);ctx.stroke()}
+ ctx.globalAlpha=1;
+}
+function draw(){
+ ctx.clearRect(0,0,960,440);background();
+ ctx.fillStyle="#111d40";ctx.fillRect(0,ground,960,90);
+ ctx.fillStyle="#36eaff";ctx.shadowColor="#36eaff";ctx.shadowBlur=15;ctx.fillRect(0,ground,960,4);ctx.shadowBlur=0;
+ for(let o of objects){
+  let x=o.x-camera;if(x<-60||x>1000||o.used)continue;
+  if(o.type==="spike"){
+   ctx.fillStyle="#ff438e";ctx.beginPath();ctx.moveTo(x,ground);ctx.lineTo(x+21,ground-40);ctx.lineTo(x+42,ground);ctx.fill();
+   ctx.strokeStyle="#ffc1df";ctx.lineWidth=2;ctx.stroke();
+  } else if(o.type==="block"){
+   ctx.fillStyle="#904cff";ctx.shadowColor="#904cff";ctx.shadowBlur=12;ctx.fillRect(x,ground-48,42,48);ctx.shadowBlur=0;
+   ctx.strokeStyle="#e1c8ff";ctx.strokeRect(x+2,ground-46,38,44);
+  } else if(o.type==="pad"){
+   ctx.fillStyle="#3dff9b";ctx.shadowColor="#3dff9b";ctx.shadowBlur=15;ctx.fillRect(x,ground-12,42,12);ctx.shadowBlur=0;
+   ctx.fillStyle="white";ctx.fillText("↑",x+15,ground-15);
+  } else if(o.type==="coin"){
+   ctx.fillStyle="#ffd447";ctx.shadowColor="#ffd447";ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x+13,ground-62,13,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   ctx.fillStyle="#795000";ctx.font="bold 15px Arial";ctx.fillText("$",x+9,ground-57);
+  }
+ }
+ ctx.save();ctx.translate(player.x-camera+17,player.y+17);ctx.rotate(player.rotation);
+ let skin=skinList[data.skin].color;
+ ctx.fillStyle=skin==="rainbow"?`hsl(${Date.now()/10%360},100%,60%)`:skin;
+ ctx.shadowColor=skin==="rainbow"?"white":skin;ctx.shadowBlur=18;
+ ctx.fillRect(-17,-17,34,34);ctx.shadowBlur=0;
+ ctx.strokeStyle="white";ctx.lineWidth=2;ctx.strokeRect(-17,-17,34,34);
+ ctx.fillStyle="#102040";ctx.fillRect(-10,-7,6,7);ctx.fillRect(5,-7,6,7);
+ ctx.restore();
+ particles.forEach(p=>{ctx.globalAlpha=p.life;ctx.fillStyle="#36eaff";ctx.fillRect(p.x,p.y,5,5)});ctx.globalAlpha=1;
+ ctx.fillStyle="#293a61";ctx.fillRect(230,20,500,12);
+ ctx.fillStyle="#34eaff";ctx.fillRect(230,20,500*progress/100,12);
+ ctx.strokeStyle="white";ctx.strokeRect(230,20,500,12);
+ ctx.fillStyle="white";ctx.font="bold 16px Arial";ctx.textAlign="center";ctx.fillText(progress+"%",480,52);
+ if(state!=="running"){
+  ctx.fillStyle="#050817bb";ctx.fillRect(0,0,960,440);
+  ctx.fillStyle="white";ctx.font="bold 46px Arial";
+  ctx.fillText(state==="won"?"LEVEL COMPLETE!":state==="dead"?"GAME OVER":"NEON DASH X",480,190);
+  ctx.font="20px Arial";ctx.fillStyle="#b5d6ff";
+  ctx.fillText(state==="won"?"Great job!":state==="dead"?"Try again!":"Press Start to play",480,235);
+ }
+}
+let last=0;
+function loop(t){let dt=Math.min((t-last)/1000||0,.035);last=t;update(dt);draw();requestAnimationFrame(loop)}
+$("gameCanvas").addEventListener("pointerdown",e=>{e.preventDefault();jump()});
+document.addEventListener("keydown",e=>{
+ if(["Space","ArrowUp","KeyW"].includes(e.code)){e.preventDefault();if(!e.repeat)jump()}
+ if(e.code==="KeyR")startGame();
+});
+requestAnimationFrame(loop);
+
+// EDITOR
+function chooseTool(t){tool=t;["Spike","Block","Pad","Coin","Erase"].forEach(n=>$("tool"+n).classList.remove("active"));$("tool"+t[0].toUpperCase()+t.slice(1)).classList.add("active")}
+function drawEditor(){
+ let c=$("editorCanvas"),g=c.getContext("2d");
+ g.clearRect(0,0,c.width,c.height);
+ g.fillStyle="#10183a";g.fillRect(0,0,c.width,c.height);
+ g.fillStyle="#253c67";g.fillRect(0,205,c.width,75);
+ g.fillStyle="#36eaff";g.fillRect(0,203,c.width,3);
+ for(let x=0;x<c.width;x+=40){g.strokeStyle="#29416b";g.strokeRect(x,0,40,205)}
+ editorObjects.forEach(o=>{
+  let x=o.x-editorOffset;
+  if(x<-50||x>1000)return;
+  if(o.type==="spike"){g.fillStyle="#ff438e";g.beginPath();g.moveTo(x,205);g.lineTo(x+20,165);g.lineTo(x+40,205);g.fill()}
+  if(o.type==="block"){g.fillStyle="#904cff";g.fillRect(x,157,40,48)}
+  if(o.type==="pad"){g.fillStyle="#3dff9b";g.fillRect(x,193,40,12)}
+  if(o.type==="coin"){g.fillStyle="#ffd447";g.beginPath();g.arc(x+15,165,12,0,7);g.fill()}
+ });
+}
+$("editorCanvas").addEventListener("pointerdown",e=>{
+ let r=e.target.getBoundingClientRect();
+ let x=(e.clientX-r.left)*960/r.width+editorOffset;
+ if(tool==="erase"){
+  editorObjects=editorObjects.filter(o=>Math.abs(o.x-x)>35);
+ }else{
+  editorObjects.push({x:Math.round(x/40)*40,type:tool});
+ }
+ drawEditor();
+});
+$("editorCanvas").addEventListener("wheel",e=>{
+ e.preventDefault();editorOffset=Math.max(0,Math.min(4000,editorOffset+e.deltaY));drawEditor();
+},{passive:false});
+function saveCustom(){
+ data.custom=editorObjects.map(o=>({...o}));
+ save();$("editorStatus").textContent="Custom level saved!";
+}
+function playCustom(){
+ if(!editorObjects.length){$("editorStatus").textContent="Place some objects first!";return}
+ saveCustom();customMode=true;showPanel("game");startGame();
+}
+function clearEditor(){editorObjects=[];drawEditor();$("editorStatus").textContent="Editor cleared."}
+editorObjects=(data.custom||[]).map(o=>({...o}));
+drawLevels();drawSkins();drawEditor();
+</script>
+</body>
+</html>
