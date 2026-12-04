@@ -22,13 +22,28 @@ main{max-width:1450px;margin:auto;padding:14px}
 #cookieCount{font-size:clamp(27px,5vw,42px);font-weight:bold;color:#ffe1a1;margin:12px 0 3px}
 #cookieRate{color:#e9c99b;margin-bottom:8px}
 #offlineStatus{color:#ffe1a1;font-size:14px;min-height:20px;margin:4px 0 10px}
-#bigCookie{font-size:clamp(125px,21vw,190px);line-height:1.2;cursor:pointer;display:inline-block;user-select:none;transition:transform .08s;filter:drop-shadow(0 10px 7px #0008)}
-#bigCookie:hover{transform:scale(1.06)}
-#bigCookie:active{transform:scale(.93)}
-.cookie-stage{position:relative;display:inline-block;margin:8px 0}
+.cookie-stage{position:relative;width:230px;height:230px;margin:10px auto 15px}
+#bigCookie{position:absolute;left:50%;top:50%;width:174px;height:174px;transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;user-select:none;border:8px solid #9a5426;background:
+radial-gradient(ellipse at 30% 22%,#e9ae62 0%,transparent 24%),
+radial-gradient(ellipse at 72% 72%,#a95d2b 0%,transparent 32%),
+radial-gradient(circle at 50% 50%,#d99147 0%,#c77a37 58%,#9b5428 78%,#6c351d 100%);
+box-shadow:inset 0 5px 8px #ffe0a066,inset 0 -9px 12px #54270b88,0 12px 15px #0009;
+transition:filter .1s}
+#bigCookie:before{content:"";position:absolute;inset:8px;border-radius:50%;background:
+radial-gradient(ellipse at 24% 30%,#4b2515 0 4px,transparent 5px),
+radial-gradient(ellipse at 63% 22%,#542817 0 5px,transparent 6px),
+radial-gradient(ellipse at 78% 48%,#4a2414 0 4px,transparent 5px),
+radial-gradient(ellipse at 43% 61%,#512716 0 5px,transparent 6px),
+radial-gradient(ellipse at 24% 72%,#4a2414 0 4px,transparent 5px),
+radial-gradient(ellipse at 68% 79%,#542817 0 5px,transparent 6px),
+radial-gradient(ellipse at 49% 39%,#542817 0 3px,transparent 4px),
+radial-gradient(ellipse at 85% 27%,#512716 0 3px,transparent 4px)}
+#bigCookie:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 35% 20%,#fff4d044,transparent 35%);pointer-events:none}
+#bigCookie:hover{filter:brightness(1.12)}
+#bigCookie:active{filter:brightness(.85);transform:translate(-50%,-50%) scale(.94)}
 #cursorHands{position:absolute;inset:0;pointer-events:none}
-.cursor-hand{position:absolute;left:50%;top:50%;font-size:12px;line-height:1;transform:translate(-50%,-50%);filter:grayscale(1) brightness(0) invert(1) drop-shadow(0 1px 2px #000);animation:cursorTap .72s ease-in-out infinite;animation-delay:var(--delay,0s)}
-@keyframes cursorTap{0%,100%{transform:translate(-50%,-50%) rotate(var(--angle,0deg)) scale(1)}45%{transform:translate(-50%,-50%) rotate(var(--angle,0deg)) scale(.78)}65%{transform:translate(-50%,-50%) rotate(var(--angle,0deg)) scale(1.08)}}
+.cursor-hand{position:absolute;width:24px;height:28px;left:50%;top:50%;font-size:24px;line-height:1;transform:translate(-50%,-50%);filter:drop-shadow(1px 2px 2px #000);animation:tap .65s ease-in-out infinite;animation-delay:var(--delay);transform-origin:50% 50%}
+@keyframes tap{0%,100%{margin-top:0;scale:1}45%{margin-top:7px;scale:.82}70%{margin-top:-2px;scale:1.08}}
 .cookie-buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:10px}
 button{border:none;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:bold;background:#d58b38;color:#281408;transition:.15s}
 button:hover{background:#ffc46b;transform:translateY(-2px)}
@@ -40,8 +55,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .item h3{margin:0 0 6px;color:#ffe0a3;font-size:16px}
 .item p{margin:5px 0;color:#e9c99b;font-size:13px}
 .item button{width:100%;margin-top:7px}
-.locked{opacity:.72;border-style:dashed}
-.lock-text{color:#ffc46b!important}
+.item.locked{opacity:.7;border-style:dashed}
 .floater{position:fixed;pointer-events:none;font-weight:bold;color:#ffe49c;font-size:21px;animation:floatUp .9s forwards;z-index:4}
 @keyframes floatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-65px)}}
 .achievement{padding:9px;margin-bottom:7px;background:#59351f;border-radius:8px;color:#bca58d}
@@ -54,9 +68,9 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .cheat-controls input{flex:1;min-width:0;padding:12px;border:1px solid #a56b3d;border-radius:9px;background:#24140d;color:#fff3d6;font-size:16px}
 #cheatStatus{min-height:22px;margin-top:10px;text-align:center;color:#ffe1a1}
 body.corrupted{animation:screenGlitch .18s steps(2,end) infinite}
-body.corrupted::before{content:"SYSTEM ERROR // COOKIE EMPIRE CORRUPTED";position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#ff3030;font:bold clamp(22px,5vw,54px)/1.3 monospace;letter-spacing:3px;text-shadow:4px 0 #00ffff,-4px 0 #ff00ff;background:repeating-linear-gradient(0deg,#ff000022 0 2px,transparent 2px 6px);animation:glitchText .25s steps(2,end) infinite}
-@keyframes screenGlitch{0%{filter:hue-rotate(0deg) contrast(1)}50%{filter:hue-rotate(120deg) contrast(2)}100%{filter:hue-rotate(260deg) contrast(1.5)}}
-@keyframes glitchText{0%{transform:translate(0,0) skew(0deg)}25%{transform:translate(5px,-2px) skew(2deg)}50%{transform:translate(-4px,2px) skew(-2deg)}75%{transform:translate(2px,3px) skew(1deg)}100%{transform:translate(0,0) skew(0deg)}}
+body.corrupted:before{content:"SYSTEM ERROR // COOKIE EMPIRE CORRUPTED";position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#ff3030;font:bold clamp(22px,5vw,54px)/1.3 monospace;letter-spacing:3px;text-shadow:4px 0 #00ffff,-4px 0 #ff00ff;background:repeating-linear-gradient(0deg,#ff000022 0 2px,transparent 2px 6px);animation:glitchText .25s steps(2,end) infinite}
+@keyframes screenGlitch{50%{filter:hue-rotate(150deg) contrast(2)}}
+@keyframes glitchText{25%{transform:translate(5px,-2px) skew(2deg)}50%{transform:translate(-4px,2px) skew(-2deg)}75%{transform:translate(2px,3px)}}
 @media(max-width:900px){.top-grid{grid-template-columns:1fr 1fr}.cookie-panel{grid-column:1/-1;grid-row:1}.bottom-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:580px){.top-grid,.bottom-grid{grid-template-columns:1fr}.cookie-panel{grid-column:auto}.stat{flex:1 1 40%}.cheat-controls{flex-direction:column}}
 </style>
@@ -80,8 +94,8 @@ body.corrupted::before{content:"SYSTEM ERROR // COOKIE EMPIRE CORRUPTED";positio
 <div id="cookieRate">Earn cookies by clicking!</div>
 <div id="offlineStatus" aria-live="polite"></div>
 <div class="cookie-stage">
-<div id="bigCookie" title="Click to bake cookies">🍪</div>
-<div id="cursorHands" aria-hidden="true"></div>
+<div id="bigCookie" title="Click to bake cookies"></div>
+<div id="cursorHands"></div>
 </div>
 <div class="cookie-buttons">
 <button onclick="saveGame()">💾 Save Game</button>
@@ -101,7 +115,7 @@ body.corrupted::before{content:"SYSTEM ERROR // COOKIE EMPIRE CORRUPTED";positio
 <h2>🏆 Leaderboard</h2>
 <input id="playerName" maxlength="18" placeholder="Your name" style="width:100%;padding:10px;border-radius:8px;border:0;margin-bottom:8px">
 <button style="width:100%" onclick="submitScore()">Submit Score</button>
-<div id="scoreStatus" class="small-note" aria-live="polite"></div>
+<div id="scoreStatus" class="small-note"></div>
 <ol id="leaderboard"></ol>
 <div class="small-note">Scores are saved on this browser only.</div>
 </div>
@@ -114,14 +128,15 @@ body.corrupted::before{content:"SYSTEM ERROR // COOKIE EMPIRE CORRUPTED";positio
 <div class="panel">
 <h2>📜 Game Tips</h2>
 <div class="item">🍪 Click the big cookie to earn cookies.</div>
-<div class="item">👆 Buy Cursors to earn cookies automatically and see tiny fingers tap your cookie.</div>
-<div class="item">⭐ Special upgrades improve your production.</div>
+<div class="item">👆 Cursors automatically tap your cookie and earn cookies.</div>
+<div class="item">⭐ Upgrades make your buildings much more powerful.</div>
+<div class="item">🏭 Buy more expensive buildings as your empire grows.</div>
 </div>
 </section>
 
 <section class="panel cheat-panel">
 <h2>🔐 Secret Cheat Codes</h2>
-<p>Have a secret code? Enter it below to unlock a special effect or reward.</p>
+<p>Enter a secret code to unlock a special effect or reward.</p>
 <div class="cheat-controls">
 <input id="cheatCode" type="text" maxlength="40" placeholder="Enter a cheat code..." autocomplete="off">
 <button onclick="redeemCheat()">Activate Code</button>
@@ -131,107 +146,82 @@ body.corrupted::before{content:"SYSTEM ERROR // COOKIE EMPIRE CORRUPTED";positio
 </main>
 
 <script>
-// ==========================================
-// COOKIE EMPIRE - SHARED GAME DEFINITIONS
-// These base stats are identical for everyone.
-// Each browser/device keeps its own saved progress.
-// ==========================================
-
-let cookies = 0;
-let totalCookies = 0;
-let clicks = 0;
-let clickPower = 1;
-let clickUpgradeCost = 50;
-let lastSavedAt = Date.now();
-let corruptionTimer = null;
-let frenzyTimer = null;
-let frenzyOriginalPower = null;
-
-const buildings = [
-{name:"Cursor",icon:"👆",base:15,cps:0.1,unlock:0,description:"Tiny fingers click cookies for you."},
-{name:"Grandma",icon:"👵",base:100,cps:1,unlock:0,description:"A cookie-baking expert."},
-{name:"Farm",icon:"🌾",base:500,cps:5,unlock:0,description:"Grows ingredients for cookies."},
-{name:"Mine",icon:"⛏️",base:2000,cps:20,unlock:0,description:"Mines chocolate and sugar."},
-{name:"Factory",icon:"🏭",base:10000,cps:80,unlock:0,description:"Mass-produces delicious cookies."},
-{name:"Bank",icon:"🏦",base:50000,cps:300,unlock:0,description:"Invests your cookies."},
-{name:"Temple",icon:"🏛️",base:250000,cps:1200,unlock:0,description:"A mysterious cookie temple."},
-{name:"Wizard Tower",icon:"🧙",base:1000000,cps:5000,unlock:0,description:"Uses magic to bake cookies."},
-{name:"Cookie Planet",icon:"🪐",base:10000000,cps:25000,unlock:0,description:"An entire planet made of cookies."},
-{name:"Cookie Portal",icon:"🌀",base:1000000000,cps:150000,unlock:1000000000,description:"A portal to a dimension made entirely of cookies."},
-{name:"Time Machine",icon:"⏳",base:50000000000,cps:900000,unlock:50000000000,description:"Bakes cookies yesterday, today, and tomorrow."},
-{name:"Antimatter Condenser",icon:"⚛️",base:2500000000000,cps:6000000,unlock:2500000000000,description:"Turns antimatter into cookie dough."},
-{name:"Prism",icon:"💎",base:125000000000000,cps:40000000,unlock:125000000000000,description:"Refracts light into cookie energy."},
-{name:"Chancemaker",icon:"🎰",base:6250000000000000,cps:250000000,unlock:6250000000000000,description:"Makes luck itself bake cookies."},
-{name:"Fractal Engine",icon:"🔷",base:312500000000000000,cps:1600000000,unlock:312500000000000000,description:"Builds smaller cookie factories inside itself."},
-{name:"JavaScript Console",icon:"💻",base:15625000000000000000,cps:10000000000,unlock:15625000000000000000,description:"Compiles cookie code into real cookies."},
-{name:"Idleverse",icon:"🌌",base:781250000000000000000,cps:65000000000,unlock:781250000000000000000,description:"Borrows production from countless other cookie games."},
-{name:"Cortex Baker",icon:"🧠",base:39062500000000000000000,cps:425000000000,unlock:39062500000000000000000,description:"A supercomputer that dreams up new cookies."},
-{name:"Cookie Dragon",icon:"🐉",base:1953125000000000000000000,cps:2800000000000,unlock:1953125000000000000000000,description:"An ancient dragon that breathes cookies."},
-{name:"Cosmic Oven",icon:"🌠",base:97656250000000000000000000,cps:18000000000000,unlock:97656250000000000000000000,description:"Uses the heat of stars to bake cookies."},
-{name:"Multiverse Bakery",icon:"🪐",base:4882812500000000000000000000,cps:120000000000000,unlock:4882812500000000000000000000,description:"Runs a bakery in every universe."}
+// All building base costs and production values are fixed in this file.
+// Every device running this version uses exactly the same base statistics.
+const buildingData=[
+["Cursor","👆",15,0.15],
+["Grandma","👵",100,1.1],
+["Farm","🌾",650,7],
+["Mine","⛏️",4200,48],
+["Factory","🏭",28000,330],
+["Bank","🏦",190000,2300],
+["Temple","🏛️",1300000,16000],
+["Wizard Tower","🧙",9000000,115000],
+["Cookie Planet","🪐",65000000,850000],
+["Cookie Portal","🌀",470000000,6500000],
+["Time Machine","⏳",3400000000,49000000],
+["Antimatter Condenser","⚛️",25000000000,370000000],
+["Prism","💎",180000000000,2800000000],
+["Chancemaker","🎰",1300000000000,21000000000],
+["Fractal Engine","🔷",9500000000000,160000000000],
+["JavaScript Console","💻",70000000000000,1200000000000],
+["Idleverse","🌌",520000000000000,9000000000000],
+["Cortex Baker","🧠",3900000000000000,70000000000000],
+["Cookie Dragon","🐉",29000000000000000,530000000000000],
+["Cosmic Oven","🌠",220000000000000000,4100000000000000],
+["Multiverse Bakery","🌌",1650000000000000000,32000000000000000]
 ];
 
-// Upgrade effects are calculated from this list.
-// They never change the base CPS values above.
-const upgrades = [
-{name:"Better Fingers",description:"Double your clicking power.",cost:250,kind:"click",factor:2},
-{name:"Grandma Training",description:"Double Grandma production.",cost:1000,target:1,factor:2},
-{name:"Faster Farming",description:"Double Farm production.",cost:5000,target:2,factor:2},
-{name:"Factory Expansion",description:"Double Factory production.",cost:25000,target:4,factor:2},
-{name:"Mega Clicking",description:"Triple your clicking power.",cost:500000,kind:"click",factor:3},
-{name:"Cookie Technology",description:"Double all building production.",cost:2000000,kind:"all",factor:2},
-{name:"Intergalactic Baking",description:"Double all building production again.",cost:20000000,kind:"all",factor:2},
-{name:"Reinforced Index Finger",description:"Double Cursor production.",cost:5000,target:0,factor:2,need:()=>buildings[0].count>=10,needText:"Own 10 Cursors"},
-{name:"Ambidextrous",description:"Double Cursor production again.",cost:250000,target:0,factor:2,need:()=>buildings[0].count>=25,needText:"Own 25 Cursors"},
-{name:"Thousand Tiny Taps",description:"Double Cursor production again.",cost:10000000,target:0,factor:2,need:()=>buildings[0].count>=50,needText:"Own 50 Cursors"},
-{name:"Forwards from Grandma",description:"Double Grandma production.",cost:10000,target:1,factor:2,need:()=>buildings[1].count>=10,needText:"Own 10 Grandmas"},
-{name:"Steel Rolling Pins",description:"Double Grandma production again.",cost:150000,target:1,factor:2,need:()=>buildings[1].count>=25,needText:"Own 25 Grandmas"},
-{name:"Cheap Hoes",description:"Double Farm production.",cost:30000,target:2,factor:2,need:()=>buildings[2].count>=10,needText:"Own 10 Farms"},
-{name:"Sugar-Crystal Mining",description:"Double Mine production.",cost:125000,target:3,factor:2,need:()=>buildings[3].count>=10,needText:"Own 10 Mines"},
-{name:"Sturdier Conveyors",description:"Double Factory production.",cost:600000,target:4,factor:2,need:()=>buildings[4].count>=10,needText:"Own 10 Factories"},
-{name:"Chocolate Bonds",description:"Double Bank production.",cost:3000000,target:5,factor:2,need:()=>buildings[5].count>=10,needText:"Own 10 Banks"},
-{name:"Sacred Ovens",description:"Double Temple production.",cost:15000000,target:6,factor:2,need:()=>buildings[6].count>=10,needText:"Own 10 Temples"},
-{name:"Arcane Dough",description:"Double Wizard Tower production.",cost:125000000,target:7,factor:2,need:()=>buildings[7].count>=10,needText:"Own 10 Wizard Towers"},
-{name:"Cosmic Cookie Crumbs",description:"Double Cookie Planet production.",cost:1500000000,target:8,factor:2,need:()=>buildings[8].count>=10,needText:"Own 10 Cookie Planets"},
-{name:"Cookie Press",description:"Multiply your clicking power by 5.",cost:2500000,kind:"click",factor:5,need:()=>totalCookies>=1000000,needText:"Earn 1 million lifetime cookies"},
-{name:"Sugar Rush",description:"Increase all building production by 50%.",cost:50000000,kind:"all",factor:1.5,need:()=>totalCookies>=10000000,needText:"Earn 10 million lifetime cookies"},
-{name:"Industrial Revolution",description:"Double all building production.",cost:250000000,kind:"all",factor:2,need:()=>buildingTotal()>=100,needText:"Own 100 buildings"},
-{name:"The Cookie Multiverse",description:"Triple all building production.",cost:5000000000,kind:"all",factor:3,need:()=>totalCookies>=1000000000,needText:"Earn 1 billion lifetime cookies"},
-{name:"Portal Stabilizers",description:"Double Cookie Portal production.",cost:25000000000,target:9,factor:2,need:()=>buildings[9].count>=10,needText:"Own 10 Cookie Portals"},
-{name:"Portal Network",description:"Double Cookie Portal production again.",cost:500000000000,target:9,factor:2,need:()=>buildings[9].count>=25,needText:"Own 25 Cookie Portals"},
-{name:"Temporal Dough",description:"Double Time Machine production.",cost:1250000000000,target:10,factor:2,need:()=>buildings[10].count>=10,needText:"Own 10 Time Machines"},
-{name:"Paradox Pastry",description:"Double Time Machine production again.",cost:25000000000000,target:10,factor:2,need:()=>buildings[10].count>=25,needText:"Own 25 Time Machines"},
-{name:"Antimatter Batter",description:"Double Antimatter Condenser production.",cost:62500000000000,target:11,factor:2,need:()=>buildings[11].count>=10,needText:"Own 10 Antimatter Condensers"},
-{name:"Dark Matter Dough",description:"Double Antimatter Condenser production again.",cost:1250000000000000,target:11,factor:2,need:()=>buildings[11].count>=25,needText:"Own 25 Antimatter Condensers"},
-{name:"Rainbow Refraction",description:"Double Prism production.",cost:3125000000000000,target:12,factor:2,need:()=>buildings[12].count>=10,needText:"Own 10 Prisms"},
-{name:"Spectrum Splitter",description:"Double Prism production again.",cost:62500000000000000,target:12,factor:2,need:()=>buildings[12].count>=25,needText:"Own 25 Prisms"},
-{name:"Lucky Dough",description:"Double Chancemaker production.",cost:156250000000000000,target:13,factor:2,need:()=>buildings[13].count>=10,needText:"Own 10 Chancemakers"},
-{name:"Fortune Cookies",description:"Double Chancemaker production again.",cost:3125000000000000000,target:13,factor:2,need:()=>buildings[13].count>=25,needText:"Own 25 Chancemakers"},
-{name:"Recursive Recipes",description:"Double Fractal Engine production.",cost:7812500000000000000,target:14,factor:2,need:()=>buildings[14].count>=10,needText:"Own 10 Fractal Engines"},
-{name:"Infinite Layers",description:"Double Fractal Engine production again.",cost:156250000000000000000,target:14,factor:2,need:()=>buildings[14].count>=25,needText:"Own 25 Fractal Engines"},
-{name:"Compiled Cookies",description:"Double JavaScript Console production.",cost:390625000000000000000,target:15,factor:2,need:()=>buildings[15].count>=10,needText:"Own 10 JavaScript Consoles"},
-{name:"Cookie Algorithm",description:"Double JavaScript Console production again.",cost:7812500000000000000000,target:15,factor:2,need:()=>buildings[15].count>=25,needText:"Own 25 JavaScript Consoles"},
-{name:"Parallel Bakeries",description:"Double Idleverse production.",cost:19531250000000000000000,target:16,factor:2,need:()=>buildings[16].count>=10,needText:"Own 10 Idleverses"},
-{name:"Infinite Idle",description:"Double Idleverse production again.",cost:390625000000000000000000,target:16,factor:2,need:()=>buildings[16].count>=25,needText:"Own 25 Idleverses"},
-{name:"Neural Dough",description:"Double Cortex Baker production.",cost:976562500000000000000000,target:17,factor:2,need:()=>buildings[17].count>=10,needText:"Own 10 Cortex Bakers"},
-{name:"Brainstorm Bakery",description:"Double Cortex Baker production again.",cost:19531250000000000000000000,target:17,factor:2,need:()=>buildings[17].count>=25,needText:"Own 25 Cortex Bakers"},
-{name:"Dragon Training",description:"Double Cookie Dragon production.",cost:48828125000000000000000000,target:18,factor:2,need:()=>buildings[18].count>=10,needText:"Own 10 Cookie Dragons"},
-{name:"Elder Dragon",description:"Double Cookie Dragon production again.",cost:976562500000000000000000000,target:18,factor:2,need:()=>buildings[18].count>=25,needText:"Own 25 Cookie Dragons"},
-{name:"Stellar Heat",description:"Double Cosmic Oven production.",cost:2441406250000000000000000000,target:19,factor:2,need:()=>buildings[19].count>=10,needText:"Own 10 Cosmic Ovens"},
-{name:"Supernova Baking",description:"Double Cosmic Oven production again.",cost:48828125000000000000000000000,target:19,factor:2,need:()=>buildings[19].count>=25,needText:"Own 25 Cosmic Ovens"},
-{name:"Everywhere Bakery",description:"Double Multiverse Bakery production.",cost:122070312500000000000000000000,target:20,factor:2,need:()=>buildings[20].count>=10,needText:"Own 10 Multiverse Bakeries"},
-{name:"Omniversal Oven",description:"Double Multiverse Bakery production again.",cost:2441406250000000000000000000000,target:20,factor:2,need:()=>buildings[20].count>=25,needText:"Own 25 Multiverse Bakeries"}
-];
+const buildings=buildingData.map((d,i)=>({
+name:d[0],icon:d[1],base:d[2],baseCps:d[3],count:0,
+multiplier:1,
+description:i>=9?"A powerful late-game cookie business.": ""
+}));
 
-upgrades.forEach(u=>u.bought=false);
+let cookies=0,totalCookies=0,clicks=0,clickPower=1,clickUpgradeCost=50;
+let globalMultiplier=1;
+let boughtUpgrades=[];
+let lastSave=Date.now();
+let clickFrenzyEnd=0;
+let corruptionTimer=null;
 
-const achievements = [
+const upgrades=[];
+buildingData.forEach((d,i)=>{
+upgrades.push({
+name:d[0]+" Production I",
+description:"Double "+d[0]+" production.",
+cost:d[2]*12,
+building:i,
+factor:2,
+requirement:10,
+bought:false
+});
+upgrades.push({
+name:d[0]+" Production II",
+description:"Double "+d[0]+" production again.",
+cost:d[2]*65,
+building:i,
+factor:2,
+requirement:25,
+bought:false
+});
+});
+
+upgrades.push(
+{name:"Better Fingers",description:"Double your clicking power.",cost:250,effect:"click2",bought:false},
+{name:"Mega Clicking",description:"Triple your clicking power.",cost:25000,effect:"click3",bought:false},
+{name:"Cookie Technology",description:"Increase all building production by 50%.",cost:500000,effect:"global",factor:1.5,bought:false},
+{name:"Industrial Revolution",description:"Double all building production.",cost:25000000,effect:"global",factor:2,bought:false},
+{name:"Intergalactic Baking",description:"Triple all building production.",cost:2500000000,effect:"global",factor:3,bought:false}
+);
+
+const achievements=[
 {name:"First Cookie",description:"Earn your first cookie.",check:()=>totalCookies>=1},
 {name:"Cookie Collector",description:"Earn 100 cookies.",check:()=>totalCookies>=100},
 {name:"Cookie Fanatic",description:"Earn 1,000 cookies.",check:()=>totalCookies>=1000},
 {name:"Cookie Millionaire",description:"Earn 1 million cookies.",check:()=>totalCookies>=1000000},
 {name:"Cookie Billionaire",description:"Earn 1 billion cookies.",check:()=>totalCookies>=1000000000},
-{name:"Big Business",description:"Own 25 buildings.",check:()=>buildingTotal()>=25},
+{name:"Big Business",description:"Own 25 buildings.",check:()=>buildings.reduce((a,b)=>a+b.count,0)>=25},
 {name:"Portal Pioneer",description:"Buy your first Cookie Portal.",check:()=>buildings[9].count>=1},
 {name:"Time Traveler",description:"Buy your first Time Machine.",check:()=>buildings[10].count>=1},
 {name:"Beyond the Stars",description:"Buy your first Cookie Planet.",check:()=>buildings[8].count>=1},
@@ -239,201 +229,130 @@ const achievements = [
 {name:"Multiverse Mogul",description:"Buy your first Multiverse Bakery.",check:()=>buildings[20].count>=1}
 ];
 
-function buildingTotal(){
-return buildings.reduce((sum,b)=>sum+b.count,0);
-}
-
 function format(n){
 if(!Number.isFinite(n))return "∞";
 if(n<1000)return Number(n.toFixed(1)).toLocaleString();
-const units=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td"];
+const units=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad"];
 let i=-1;
 while(n>=1000&&i<units.length-1){n/=1000;i++;}
 return n.toFixed(2)+units[i];
 }
-
-function buildingCost(b){
-return Math.floor(b.base*Math.pow(1.15,b.count));
-}
-
-// Calculate upgrade effects without ever changing base building CPS.
-function productionMultipliers(){
-const multipliers=buildings.map(()=>1);
-let globalMultiplier=1;
-
-upgrades.forEach(u=>{
-if(!u.bought)return;
-if(u.kind==="all")globalMultiplier*=u.factor;
-else if(Number.isInteger(u.target))multipliers[u.target]*=u.factor;
-});
-
-return {multipliers,globalMultiplier};
-}
-
+function buildingCost(b){return Math.floor(b.base*Math.pow(1.15,b.count));}
 function getCPS(){
-const effects=productionMultipliers();
-return buildings.reduce((sum,b,i)=>{
-return sum+b.count*b.cps*effects.multipliers[i]*effects.globalMultiplier;
-},0);
+return buildings.reduce((sum,b)=>sum+b.count*b.baseCps*b.multiplier*globalMultiplier,0);
 }
-
 function earn(amount){
 if(!Number.isFinite(amount)||amount<=0)return;
-cookies+=amount;
-totalCookies+=amount;
-update();
+cookies+=amount;totalCookies+=amount;update();
 }
-
 function showFloater(x,y,message){
-const floater=document.createElement("div");
-floater.className="floater";
-floater.textContent=message;
-floater.style.left=(x-20)+"px";
-floater.style.top=(y-20)+"px";
-document.body.appendChild(floater);
-setTimeout(()=>floater.remove(),900);
+const f=document.createElement("div");
+f.className="floater";f.textContent=message;
+f.style.left=x+"px";f.style.top=y+"px";
+document.body.appendChild(f);setTimeout(()=>f.remove(),900);
 }
 
 document.getElementById("bigCookie").addEventListener("click",e=>{
-earn(clickPower);
-clicks++;
-showFloater(e.clientX,e.clientY,"+"+format(clickPower));
+const power=clickPower*(Date.now()<clickFrenzyEnd?10:1);
+earn(power);clicks++;
+showFloater(e.clientX,e.clientY,"+"+format(power));
 update();
 });
 
-function buyBuilding(index){
-const b=buildings[index];
-if(totalCookies<b.unlock)return;
-const cost=buildingCost(b);
+function buyBuilding(i){
+const b=buildings[i],cost=buildingCost(b);
 if(cookies<cost)return;
-cookies-=cost;
-b.count++;
-update();
+cookies-=cost;b.count++;
+update();saveGame();
 }
-
 function buyClickPower(){
 if(cookies<clickUpgradeCost)return;
 cookies-=clickUpgradeCost;
 clickPower+=Math.max(1,Math.floor(clickPower*.5));
-clickUpgradeCost=Math.floor(clickUpgradeCost*2.5);
-update();
+clickUpgradeCost=Math.floor(clickUpgradeCost*2.2);
+update();saveGame();
 }
-
-function buySpecial(index){
-const u=upgrades[index];
+function buySpecial(i){
+const u=upgrades[i];
 if(u.bought||cookies<u.cost)return;
-if(u.need&&!u.need())return;
-
-cookies-=u.cost;
-u.bought=true;
-
-if(u.kind==="click"){
-clickPower*=u.factor;
-}
-
-update();
+if(u.building!==undefined&&buildings[u.building].count<u.requirement)return;
+cookies-=u.cost;u.bought=true;
+if(u.building!==undefined)buildings[u.building].multiplier*=u.factor;
+else if(u.effect==="click2")clickPower*=2;
+else if(u.effect==="click3")clickPower*=3;
+else if(u.effect==="global")globalMultiplier*=u.factor;
+update();saveGame();
 }
 
 function renderBuildings(){
-const container=document.getElementById("buildings");
-container.innerHTML="";
-
+const box=document.getElementById("buildings");
+box.innerHTML="";
 buildings.forEach((b,i)=>{
-const unlocked=totalCookies>=b.unlock;
 const cost=buildingCost(b);
+const unlocked=i===0||totalCookies>=b.base*.55;
 const div=document.createElement("div");
 div.className="item"+(unlocked?"":" locked");
-
-let requirement="";
-if(!unlocked){
-requirement=`<p class="lock-text">🔒 Unlock at ${format(b.unlock)} lifetime cookies</p>`;
-}
-
+const actualCps=b.baseCps*b.multiplier*globalMultiplier;
 div.innerHTML=`
 <h3>${b.icon} ${b.name}</h3>
-<p>${b.description}</p>
-${requirement}
 <p>Owned: ${format(b.count)}</p>
-<p>Base production: ${format(b.cps)} cookies/sec each</p>
+<p>Produces: ${format(actualCps)} cookies/sec each</p>
+<p>Total production: ${format(actualCps*b.count)} cookies/sec</p>
 <p>Cost: ${format(cost)} cookies</p>
-<button ${!unlocked||cookies<cost?"disabled":""} onclick="buyBuilding(${i})">${unlocked?"Buy":"Locked"}</button>
-`;
-container.appendChild(div);
+${unlocked?`<button ${cookies<cost?"disabled":""} onclick="buyBuilding(${i})">Buy ${b.name}</button>`:`<p>🔒 Unlock at ${format(b.base*.55)} lifetime cookies</p>`}`;
+box.appendChild(div);
 });
 }
-
 function renderUpgrades(){
-const container=document.getElementById("specialUpgrades");
-container.innerHTML="";
-
+const box=document.getElementById("specialUpgrades");
+box.innerHTML="";
 upgrades.forEach((u,i)=>{
-const requirementMet=!u.need||u.need();
-const div=document.createElement("div");
-div.className="item"+(!requirementMet&&!u.bought?" locked":"");
-
-let requirement="";
-if(!requirementMet&&!u.bought){
-requirement=`<p class="lock-text">🔒 Requirement: ${u.needText}</p>`;
+let unlocked=true,requirementText="";
+if(u.building!==undefined){
+unlocked=buildings[u.building].count>=u.requirement;
+requirementText="Requires "+u.requirement+" "+buildings[u.building].name+"s";
 }
-
+const div=document.createElement("div");
+div.className="item"+(unlocked?"":" locked");
 div.innerHTML=`
 <h3>${u.bought?"✅":"⭐"} ${u.name}</h3>
 <p>${u.description}</p>
-${requirement}
-<p>${u.bought?"Purchased":"Cost: "+format(u.cost)+" cookies"}</p>
-<button ${u.bought||!requirementMet||cookies<u.cost?"disabled":""} onclick="buySpecial(${i})">${u.bought?"Purchased":requirementMet?"Buy Upgrade":"Locked"}</button>
-`;
-container.appendChild(div);
+<p>${u.bought?"Purchased":format(u.cost)+" cookies"}</p>
+${!unlocked?`<p>🔒 ${requirementText}</p>`:""}
+<button ${u.bought||!unlocked||cookies<u.cost?"disabled":""} onclick="buySpecial(${i})">${u.bought?"Purchased":"Buy Upgrade"}</button>`;
+box.appendChild(div);
 });
 }
-
 function renderAchievements(){
-const container=document.getElementById("achievements");
-container.innerHTML="";
+const box=document.getElementById("achievements");
+box.innerHTML="";
 achievements.forEach(a=>{
-const unlocked=a.check();
-const div=document.createElement("div");
+const unlocked=a.check(),div=document.createElement("div");
 div.className="achievement "+(unlocked?"unlocked":"");
 div.textContent=(unlocked?"🏅 ":"🔒 ")+a.name+" — "+a.description;
-container.appendChild(div);
+box.appendChild(div);
 });
 }
-
 function renderCursorHands(){
-const container=document.getElementById("cursorHands");
-const visualCount=Math.min(buildings[0].count,120);
-
-if(container.childElementCount!==visualCount){
-container.innerHTML="";
-const fragment=document.createDocumentFragment();
-for(let i=0;i<visualCount;i++){
+const box=document.getElementById("cursorHands");
+const amount=Math.min(buildings[0].count,30);
+if(box.childElementCount!==amount){
+box.innerHTML="";
+for(let i=0;i<amount;i++){
 const hand=document.createElement("span");
-hand.className="cursor-hand";
-hand.textContent="👆";
-hand.style.setProperty("--delay",((i%12)*.055)+"s");
-fragment.appendChild(hand);
-}
-container.appendChild(fragment);
-}
-
-const hands=container.children;
-const perRing=24;
-const smallScreen=window.innerWidth<580;
-
-for(let i=0;i<hands.length;i++){
-const ring=Math.floor(i/perRing);
-const positionInRing=i%perRing;
-const countInRing=Math.min(perRing,visualCount-ring*perRing);
-const angle=(Math.PI*2*positionInRing/Math.max(countInRing,1))-Math.PI/2;
-const radiusX=Math.min(48+ring*5,75);
-const radiusY=Math.min(43+ring*5,70);
-hands[i].style.left=(50+Math.cos(angle)*radiusX)+"%";
-hands[i].style.top=(50+Math.sin(angle)*radiusY)+"%";
-hands[i].style.setProperty("--angle",(angle*180/Math.PI+270)+"deg");
-hands[i].style.fontSize=smallScreen?"10px":"12px";
+hand.className="cursor-hand";hand.textContent="👆";
+hand.style.setProperty("--delay",(i*.055%0.65)+"s");
+box.appendChild(hand);
 }
 }
-
+[...box.children].forEach((hand,i)=>{
+const angle=(Math.PI*2*i/Math.max(amount,1))-Math.PI/2;
+const radius=105;
+hand.style.left=(115+Math.cos(angle)*radius)+"px";
+hand.style.top=(115+Math.sin(angle)*radius)+"px";
+hand.style.transform=`translate(-50%,-50%) rotate(${angle*180/Math.PI+180}deg)`;
+});
+}
 function update(){
 document.getElementById("cookieCount").textContent=format(cookies)+" Cookies";
 document.getElementById("totalCookies").textContent=format(totalCookies);
@@ -441,254 +360,124 @@ document.getElementById("cps").textContent=format(getCPS());
 document.getElementById("clickPower").textContent=format(clickPower);
 document.getElementById("cookieRate").textContent=format(getCPS())+" cookies per second";
 document.getElementById("clicks").textContent=format(clicks);
-document.getElementById("buildingCount").textContent=buildingTotal();
+document.getElementById("buildingCount").textContent=buildings.reduce((a,b)=>a+b.count,0);
 document.getElementById("lifetime").textContent=format(totalCookies);
-
-renderBuildings();
-renderUpgrades();
-renderAchievements();
-renderCursorHands();
-
-const clickButton=document.getElementById("clickUpgradeButton");
-clickButton.textContent="⬆️ Upgrade Click ("+format(clickUpgradeCost)+")";
-clickButton.disabled=cookies<clickUpgradeCost;
+document.getElementById("clickUpgradeButton").textContent="⬆️ Upgrade Click ("+format(clickUpgradeCost)+")";
+document.getElementById("clickUpgradeButton").disabled=cookies<clickUpgradeCost;
+renderBuildings();renderUpgrades();renderAchievements();renderCursorHands();
 }
-
-// ==========================================
-// SAVE AND LOAD
-// ==========================================
 
 function saveGame(){
-if(localStorage.getItem("cookieEmpireCorruption"))return;
-
 const data={
-lastSavedAt:Date.now(),
-cookies,
-totalCookies,
-clicks,
-clickPower,
-clickUpgradeCost,
-buildings:buildings.map(b=>({count:b.count})),
+lastSavedAt:Date.now(),cookies,totalCookies,clicks,clickPower,clickUpgradeCost,
+globalMultiplier,
+buildings:buildings.map(b=>({count:b.count,multiplier:b.multiplier})),
 upgrades:upgrades.map(u=>u.bought)
 };
-
 localStorage.setItem("cookieEmpireSave",JSON.stringify(data));
 }
-
 function loadGame(){
 const saved=localStorage.getItem("cookieEmpireSave");
 if(!saved)return;
-
 try{
-const data=JSON.parse(saved);
-const now=Date.now();
-const savedTime=Number(data.lastSavedAt)||now;
-const elapsedSeconds=Math.max(0,Math.min((now-savedTime)/1000,24*60*60));
-
-cookies=Number(data.cookies)||0;
-totalCookies=Number(data.totalCookies)||0;
-clicks=Number(data.clicks)||0;
-clickPower=Number(data.clickPower)||1;
-clickUpgradeCost=Number(data.clickUpgradeCost)||50;
-
-if(Array.isArray(data.buildings)){
-data.buildings.forEach((savedBuilding,i)=>{
-if(buildings[i]){
-buildings[i].count=Math.max(0,Number(savedBuilding.count)||0);
-}
+const d=JSON.parse(saved);
+cookies=Number(d.cookies)||0;totalCookies=Number(d.totalCookies)||0;
+clicks=Number(d.clicks)||0;clickPower=Number(d.clickPower)||1;
+clickUpgradeCost=Number(d.clickUpgradeCost)||50;
+globalMultiplier=Number(d.globalMultiplier)||1;
+if(Array.isArray(d.buildings))d.buildings.forEach((b,i)=>{
+if(buildings[i]){buildings[i].count=Number(b.count)||0;buildings[i].multiplier=Number(b.multiplier)||1;}
 });
+if(Array.isArray(d.upgrades))d.upgrades.forEach((v,i)=>{if(upgrades[i])upgrades[i].bought=!!v;});
+const elapsed=Math.max(0,Math.min((Date.now()-(Number(d.lastSavedAt)||Date.now()))/1000,86400));
+const offline=getCPS()*elapsed;
+if(offline>0){
+cookies+=offline;totalCookies+=offline;
+document.getElementById("offlineStatus").textContent="🌙 While you were away: +"+format(offline)+" cookies!";
 }
-
-if(Array.isArray(data.upgrades)){
-data.upgrades.forEach((bought,i)=>{
-if(upgrades[i])upgrades[i].bought=Boolean(bought);
-});
+}catch(e){console.warn("Save could not be loaded.",e);}
 }
-
-const offlineEarnings=getCPS()*elapsedSeconds;
-if(offlineEarnings>0){
-cookies+=offlineEarnings;
-totalCookies+=offlineEarnings;
-const hours=Math.floor(elapsedSeconds/3600);
-const minutes=Math.floor((elapsedSeconds%3600)/60);
-let awayText=hours>0?hours+"h ":"";
-awayText+=minutes+"m";
-document.getElementById("offlineStatus").textContent=
-"🌙 While you were away ("+awayText+"): +"+format(offlineEarnings)+" cookies!";
-}
-}catch(error){
-console.error("Could not load save:",error);
-}
-}
-
 function resetGame(){
-if(!confirm("Are you sure? This will erase your saved Cookie Empire game."))return;
+if(!confirm("Are you sure? This erases this browser's Cookie Empire progress."))return;
 localStorage.removeItem("cookieEmpireSave");
-localStorage.removeItem("cookieEmpireCorruption");
 location.reload();
 }
 
-// ==========================================
-// LEADERBOARD - SAVED ON THIS BROWSER
-// ==========================================
-
-function submitScore(){
-const name=document.getElementById("playerName").value.trim()||"Player";
-let scores=[];
-try{
-scores=JSON.parse(localStorage.getItem("cookieEmpireScores")||"[]");
-if(!Array.isArray(scores))scores=[];
-}catch(e){scores=[];}
-
-scores.push({name,score:totalCookies});
-scores.sort((a,b)=>b.score-a.score);
-scores.splice(10);
-localStorage.setItem("cookieEmpireScores",JSON.stringify(scores));
-renderLeaderboard();
-document.getElementById("scoreStatus").textContent="Score submitted!";
+function beginCorruption(){
+document.body.classList.add("corrupted");
+document.getElementById("cheatStatus").textContent="⚠️ CORRUPTION ACTIVE. Your game will be erased in 60 seconds!";
+const end=Date.now()+60000;
+localStorage.setItem("cookieEmpireCorruption",String(end));
+if(corruptionTimer)clearTimeout(corruptionTimer);
+corruptionTimer=setTimeout(()=>{
+localStorage.removeItem("cookieEmpireSave");
+localStorage.removeItem("cookieEmpireCorruption");
+localStorage.removeItem("cookieEmpireScores");
+location.reload();
+},60000);
 }
-
-function renderLeaderboard(){
-let scores=[];
-try{
-scores=JSON.parse(localStorage.getItem("cookieEmpireScores")||"[]");
-if(!Array.isArray(scores))scores=[];
-}catch(e){scores=[];}
-
-const list=document.getElementById("leaderboard");
-list.innerHTML="";
-if(!scores.length){
-list.innerHTML="<li>No scores yet!</li>";
-return;
-}
-scores.forEach(s=>{
-const li=document.createElement("li");
-li.textContent=s.name+" — "+format(s.score);
-list.appendChild(li);
-});
-}
-
-// ==========================================
-// CHEAT CODES
-// ==========================================
-
 function redeemCheat(){
 const input=document.getElementById("cheatCode");
 const code=input.value.trim().toLowerCase();
 const status=document.getElementById("cheatStatus");
-
-if(!code){
-status.textContent="Enter a code first.";
-return;
-}
-
+if(!code){status.textContent="Enter a code first.";return;}
 if(code==="donniedisease"){
-if(localStorage.getItem("cookieEmpireCorruption")){
-status.textContent="The corruption sequence is already active.";
-return;
-}
-const endTime=Date.now()+60000;
-localStorage.setItem("cookieEmpireCorruption",String(endTime));
-status.textContent="⚠️ CORRUPTION ACTIVATED. Your progress will be erased in 60 seconds!";
-input.value="";
-beginCorruption(60000);
-return;
-
+if(localStorage.getItem("cookieEmpireCorruption")){status.textContent="Corruption is already active!";return;}
+beginCorruption();
 }else if(code==="zachisthebest"){
-earn(1000000000);
-status.textContent="🍪 +1 BILLION cookies added!";
-
+earn(1000000000);status.textContent="🍪 +1 BILLION cookies added!";
 }else if(code==="cookiestorm"){
-earn(10000000);
-status.textContent="🌪️ Cookie Storm! +10 million cookies!";
-
+earn(10000000);status.textContent="🌪️ Cookie Storm! +10 million cookies!";
 }else if(code==="grandmaarmy"){
-buildings[1].count+=100;
-update();
-status.textContent="👵 Grandma Army! You received 100 Grandmas!";
-
+buildings[1].count+=100;update();status.textContent="👵 You received 100 Grandmas!";
 }else if(code==="clickfrenzy"){
-activateClickFrenzy();
+clickFrenzyEnd=Date.now()+60000;
 status.textContent="⚡ Click Frenzy! Your clicking power is 10x for 60 seconds!";
-
 }else{
 status.textContent="❌ Invalid code. Try another one!";
 }
-
-input.value="";
-saveGame();
+input.value="";saveGame();
+}
+function submitScore(){
+const name=document.getElementById("playerName").value.trim()||"Player";
+const scores=JSON.parse(localStorage.getItem("cookieEmpireScores")||"[]");
+scores.push({name,score:totalCookies});
+scores.sort((a,b)=>b.score-a.score);scores.splice(10);
+localStorage.setItem("cookieEmpireScores",JSON.stringify(scores));
+renderLeaderboard();
+document.getElementById("scoreStatus").textContent="Score submitted!";
+}
+function renderLeaderboard(){
+const scores=JSON.parse(localStorage.getItem("cookieEmpireScores")||"[]");
+const list=document.getElementById("leaderboard");list.innerHTML="";
+if(!scores.length){list.innerHTML="<li>No scores yet!</li>";return;}
+scores.forEach(s=>{const li=document.createElement("li");li.textContent=s.name+" — "+format(s.score);list.appendChild(li);});
 }
 
-function activateClickFrenzy(){
-if(frenzyTimer)clearTimeout(frenzyTimer);
-
-if(frenzyOriginalPower===null){
-frenzyOriginalPower=clickPower;
-}
-
-clickPower=frenzyOriginalPower*10;
-update();
-
-frenzyTimer=setTimeout(()=>{
-clickPower=frenzyOriginalPower;
-frenzyOriginalPower=null;
-frenzyTimer=null;
-update();
-saveGame();
-document.getElementById("cheatStatus").textContent="Click Frenzy has ended.";
-},60000);
-}
-
-// The timer is saved so corruption continues even if the page is refreshed.
-function beginCorruption(duration){
-document.body.classList.add("corrupted");
-if(corruptionTimer)clearTimeout(corruptionTimer);
-
-corruptionTimer=setTimeout(()=>{
-// Erase the actual game save after the full minute.
-localStorage.removeItem("cookieEmpireSave");
-localStorage.removeItem("cookieEmpireCorruption");
-location.reload();
-},duration);
-}
-
-function checkCorruption(){
-const endTime=Number(localStorage.getItem("cookieEmpireCorruption"));
-if(!endTime)return false;
-
-const remaining=endTime-Date.now();
-
+const corruptionEnd=Number(localStorage.getItem("cookieEmpireCorruption"));
+if(corruptionEnd){
+const remaining=corruptionEnd-Date.now();
 if(remaining<=0){
 localStorage.removeItem("cookieEmpireSave");
 localStorage.removeItem("cookieEmpireCorruption");
-document.getElementById("offlineStatus").textContent=
-"💥 The corruption finished. Your Cookie Empire progress was erased.";
-return true;
+}else{
+document.body.classList.add("corrupted");
+corruptionTimer=setTimeout(()=>{
+localStorage.removeItem("cookieEmpireSave");
+localStorage.removeItem("cookieEmpireCorruption");
+localStorage.removeItem("cookieEmpireScores");
+location.reload();
+},remaining);
+}
 }
 
-beginCorruption(remaining);
-return true;
-}
-
-// ==========================================
-// START GAME
-// ==========================================
-
-if(!checkCorruption()){
-loadGame();
-renderLeaderboard();
-update();
-saveGame();
-
+loadGame();renderLeaderboard();update();saveGame();
 setInterval(()=>{
 const amount=getCPS()/10;
 if(amount>0)earn(amount);
 },100);
-
-setInterval(saveGame,30000);
+setInterval(saveGame,15000);
 window.addEventListener("beforeunload",saveGame);
-window.addEventListener("resize",renderCursorHands);
-}
 </script>
 </body>
 </html>
