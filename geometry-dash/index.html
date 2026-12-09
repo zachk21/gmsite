@@ -82,8 +82,8 @@ button:disabled{opacity:.32;cursor:not-allowed;transform:none}
 
 <section class="panel">
 <h2>HOW TO PLAY</h2>
-<p><b>SPACE / W / UP ARROW / TAP:</b> Jump</p>
-<p><b>R:</b> Restart level &nbsp; <b>ESC:</b> Pause</p>
+<p><b>SPACE / W / UP ARROW / TAP:</b> Jump or retry after a crash</p>
+<p><b>ESC:</b> Pause</p>
 <p>Collect coins, use green jump pads, and avoid the neon obstacles.</p>
 </section>
 </div>
@@ -97,7 +97,7 @@ button:disabled{opacity:.32;cursor:not-allowed;transform:none}
 <canvas id="gameCanvas" width="960" height="420"></canvas>
 <div class="bar"><div id="gameProgress"></div></div>
 <div id="gameMessage">Press START to begin!</div>
-<div id="instructions">SPACE / W / UP ARROW / TAP to jump. R to restart.</div>
+<div id="instructions">SPACE / W / UP ARROW / TAP to jump. Press jump again after a crash to retry.</div>
 <div id="gameControls">
 <button onclick="startOrRestart()">▶ START / RETRY</button>
 <button onclick="pauseGame()">Ⅱ PAUSE</button>
@@ -123,7 +123,7 @@ const universes=[
 
 let completed=0,unlocked=1,coins=0,skin=0;
 let selectedUniverse=0,selectedWorld=0,selectedLevel=1;
-let running=false,paused=false,gameOver=false;
+let running=false,paused=false,gameOver=false,failed=false;
 let raf=0,lastTime=0,distance=0,levelLength=5200,gameSpeed=360;
 let player=null,obstacles=[],pickups=[],particles=[],keys={},earnedThisRun=0;
 
@@ -133,7 +133,7 @@ const ctx=canvas.getContext('2d');
 const GROUND=350;
 const PLAYER_SIZE=34;
 const GRAVITY=1900;
-const JUMP_VELOCITY=-760;
+const JUMP_VELOCITY=-680;
 const PAD_VELOCITY=-1050;
 
 function levelNumber(u,w,l){return u*25+w*5+l}
@@ -351,6 +351,8 @@ for(let x=900;x<4900;x+=900){
 coinsList.push({x:x+120,y:GROUND-115,got:false});
 }
 
+if(n===19&&obs.length){levelLength=Math.max(levelLength,obs[obs.length-1].x+1100);}
+
 return{obs,coins:coinsList};
 }
 
@@ -364,6 +366,8 @@ selectedLevel=l;
 distance=0;
 
 let data=buildLevel(u,w,l);
+// Level 19 has a longer obstacle course; let the player reach every obstacle.
+levelLength=n===19?7000:5200;
 obstacles=data.obs;
 pickups=data.coins;
 particles=[];
@@ -384,6 +388,7 @@ gameSpeed=n<=5?[360,400,440,475,510][n-1]:Math.min(590,510+(n-5)*4.2);
 running=true;
 paused=false;
 gameOver=false;
+failed=false;
 
 document.getElementById('menu').style.display='none';
 document.getElementById('gameScreen').style.display='block';
@@ -516,14 +521,16 @@ document.getElementById('gameProgress').style.width=Math.min(100,distance/levelL
 function failLevel(){
 if(gameOver)return;
 gameOver=true;
+failed=true;
 running=false;
-document.getElementById('gameMessage').textContent='TRY AGAIN — press START / RETRY';
+document.getElementById('gameMessage').textContent='TRY AGAIN — press JUMP / TAP to retry';
 }
 
 function finishLevel(){
 if(gameOver)return;
 
 gameOver=true;
+failed=false;
 running=false;
 
 let n=levelNumber(selectedUniverse,selectedWorld,selectedLevel);
@@ -684,22 +691,27 @@ ctx.restore();
 }
 }
 
+function handleJumpInput(){
+if(document.getElementById('gameScreen').style.display!=='block')return;
+if(gameOver&&failed){
+startOrRestart();
+return;
+}
+if(running&&!paused)jump();
+}
+
 window.addEventListener('keydown',e=>{
 if(['Space','ArrowUp','KeyW'].includes(e.code))e.preventDefault();
 keys[e.code]=true;
+if(e.repeat)return;
 
 if(e.code==='Escape'){
 pauseGame();
 return;
 }
 
-if(e.code==='KeyR'&&document.getElementById('gameScreen').style.display==='block'){
-startOrRestart();
-return;
-}
-
-if(['Space','ArrowUp','KeyW'].includes(e.code)&&running&&!paused){
-jump();
+if(['Space','ArrowUp','KeyW'].includes(e.code)){
+handleJumpInput();
 }
 });
 
@@ -707,12 +719,12 @@ window.addEventListener('keyup',e=>keys[e.code]=false);
 
 canvas.addEventListener('pointerdown',e=>{
 e.preventDefault();
-jump();
+handleJumpInput();
 });
 
 document.getElementById('jumpButton').addEventListener('pointerdown',e=>{
 e.preventDefault();
-jump();
+handleJumpInput();
 });
 
 loadProgress();
