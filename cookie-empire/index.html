@@ -16,67 +16,21 @@ h1{margin:0;font-size:clamp(30px,5vw,48px);color:#ffcf70;text-shadow:0 3px 8px #
 main{max-width:1450px;margin:auto;padding:14px}
 .panel{background:rgba(49,27,17,.96);border:1px solid #98603a;border-radius:16px;padding:17px;box-shadow:0 6px 18px #0005}
 .panel h2{color:#ffcf70;margin:0 0 14px;text-align:center}
-.cookie-panel{text-align:center;padding:20px 12px 25px;position:relative;overflow:hidden;background:radial-gradient(circle,#704323,#32190f 75%)}
+.cookie-panel{text-align:center;padding:20px 12px 25px;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#263f59 0%,#172b40 68%,#101d2b 100%)}
 .cookie-panel h2{margin-bottom:5px}
 #cookieCount{font-size:clamp(27px,5vw,42px);font-weight:bold;color:#ffe1a1;margin:12px 0 3px}
 #cookieRate{color:#e9c99b;margin-bottom:8px}
 #offlineStatus{color:#ffe1a1;font-size:14px;min-height:20px;margin:4px 0 10px}
-.cookie-stage{position:relative;width:270px;height:270px;margin:10px auto 15px}
-#bigCookie{
- position:absolute;left:50%;top:50%;width:190px;height:190px;
- transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;
- user-select:none;border:5px solid #7c3e1b;
- background:
- radial-gradient(ellipse at 30% 18%,#f5ca83 0%,transparent 32%),
- radial-gradient(ellipse at 75% 75%,#a65a29 0%,transparent 35%),
- radial-gradient(circle at 50% 50%,#d99750 0%,#c77b39 55%,#a95e2b 82%,#743b1b 100%);
- box-shadow:inset 0 5px 12px #fff1c477,inset 0 -12px 18px #54270b99,0 13px 20px #000a;
- transition:filter .12s,transform .12s;
- z-index:2;
-}
-#bigCookie:before{
- content:"";position:absolute;inset:10px;border-radius:50%;
- background:
- radial-gradient(ellipse 8px 6px at 20% 25%,#512713 0 75%,transparent 100%),
- radial-gradient(ellipse 9px 6px at 45% 16%,#512713 0 75%,transparent 100%),
- radial-gradient(ellipse 7px 9px at 73% 23%,#512713 0 75%,transparent 100%),
- radial-gradient(ellipse 9px 7px at 83% 48%,#512713 0 75%,transparent 100%),
- radial-gradient(ellipse 8px 6px at 61% 45%,#512713 0 75%,transparent 100%),
- radial-gradient(ellipse 10px 7px at 36% 48%,#512713 0 75%,transparent 100%),
- radial-gradient(ellipse 8px 9px at 20% 68%,#512713 0 75%,transparent 100%),
- radial-gradient(ellipse 9px 7px at 51% 75%,#512713 0 75%,transparent 100%),
- radial-gradient(ellipse 8px 7px at 78% 77%,#512713 0 75%,transparent 100%),
- radial-gradient(ellipse 6px 6px at 44% 91%,#512713 0 75%,transparent 100%),
- radial-gradient(ellipse 6px 5px at 91% 30%,#512713 0 75%,transparent 100%);
- filter:drop-shadow(0 1px 1px #351707);
-}
-#bigCookie:after{
- content:"";position:absolute;inset:0;border-radius:50%;
- background:linear-gradient(145deg,#fff3c044 0%,transparent 35%,transparent 72%,#54230b33 100%);
- pointer-events:none;
-}
-#bigCookie:hover{filter:brightness(1.1)}
-#bigCookie:active{filter:brightness(.88);transform:translate(-50%,-50%) scale(.96)}
+.cookie-stage{position:relative;width:320px;height:320px;max-width:100%;margin:10px auto 15px}
+#bigCookie{position:absolute;left:50%;top:50%;width:230px;height:230px;transform:translate(-50%,-50%);cursor:pointer;user-select:none;border:0;background:transparent;z-index:2;padding:0;transition:filter .12s,transform .12s}
+#bigCookie svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 9px #0009)}
+#bigCookie:hover{filter:brightness(1.06)}
+#bigCookie:active{filter:brightness(.92);transform:translate(-50%,-50%) scale(.965)}
 #cursorHands{position:absolute;inset:0;pointer-events:none;z-index:3}
-.cursor-hand{
- position:absolute;width:23px;height:30px;left:50%;top:50%;
- transform-origin:50% 50%;
- filter:drop-shadow(1px 2px 2px #000b);
- animation:cursorOrbit 9s linear infinite;
- animation-delay:var(--delay);
-}
-.cursor-hand svg{width:100%;height:100%;overflow:visible}
-.cursor-hand svg path{fill:#fff;stroke:#333;stroke-width:1.5;stroke-linejoin:round}
-.cursor-hand .cursor-tip{transform-origin:50% 50%;animation:cursorTap 1.15s ease-in-out infinite;animation-delay:var(--delay)}
-@keyframes cursorOrbit{
- from{transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-119px) rotate(calc(-1 * var(--angle)))}
- to{transform:translate(-50%,-50%) rotate(calc(var(--angle) + 360deg)) translateY(-119px) rotate(calc(-1 * (var(--angle) + 360deg)))}
-}
-@keyframes cursorTap{
- 0%,100%{transform:translate(0,0) scale(1)}
- 42%{transform:translate(4px,7px) scale(.94)}
- 58%{transform:translate(2px,3px) scale(.98)}
-}
+.cursor-hand{position:absolute;width:43px;height:48px;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-137px);transform-origin:50% 50%;filter:drop-shadow(3px 4px 1px #0009);animation:cursorTap 1.05s steps(2,end) infinite;animation-delay:var(--delay);image-rendering:pixelated}
+.cursor-hand svg{width:100%;height:100%;overflow:visible;shape-rendering:crispEdges}
+.cursor-hand svg path{fill:#fff;stroke:#171717;stroke-width:2.6;stroke-linejoin:miter;stroke-linecap:square}
+@keyframes cursorTap{0%,100%{margin-top:0}45%,60%{margin-top:5px}}
 .cookie-buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:10px}
 button{border:none;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:bold;background:#d58b38;color:#281408;transition:.15s}
 button:hover{background:#ffc46b;transform:translateY(-2px)}
@@ -100,10 +54,6 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .cheat-controls{display:flex;gap:9px;max-width:620px;margin:12px auto 0}
 .cheat-controls input{flex:1;min-width:0;padding:12px;border:1px solid #a56b3d;border-radius:9px;background:#24140d;color:#fff3d6;font-size:16px}
 #cheatStatus{min-height:22px;margin-top:10px;text-align:center;color:#ffe1a1}
-body.corrupted{animation:screenGlitch .18s steps(2,end) infinite}
-body.corrupted:before{content:"SYSTEM ERROR // COOKIE EMPIRE CORRUPTED";position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#ff3030;font:bold clamp(22px,5vw,54px)/1.3 monospace;letter-spacing:3px;text-shadow:4px 0 #00ffff,-4px 0 #ff00ff;background:repeating-linear-gradient(0deg,#ff000022 0 2px,transparent 2px 6px);animation:glitchText .25s steps(2,end) infinite}
-@keyframes screenGlitch{50%{filter:hue-rotate(150deg) contrast(2)}}
-@keyframes glitchText{25%{transform:translate(5px,-2px) skew(2deg)}50%{transform:translate(-4px,2px) skew(-2deg)}75%{transform:translate(2px,3px)}}
 @media(max-width:900px){.top-grid{grid-template-columns:1fr 1fr}.cookie-panel{grid-column:1/-1;grid-row:1}.bottom-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:580px){.top-grid,.bottom-grid{grid-template-columns:1fr}.cookie-panel{grid-column:auto}.stat{flex:1 1 40%}.cheat-controls{flex-direction:column}}
 </style>
@@ -127,7 +77,71 @@ body.corrupted:before{content:"SYSTEM ERROR // COOKIE EMPIRE CORRUPTED";position
 <div id="cookieRate">Earn cookies by clicking!</div>
 <div id="offlineStatus" aria-live="polite"></div>
 <div class="cookie-stage">
-<div id="bigCookie" title="Click to bake cookies"></div>
+<button id="bigCookie" type="button" title="Click to bake cookies" aria-label="Bake cookies">
+<svg viewBox="0 0 240 240" role="img" aria-hidden="true">
+<defs>
+<filter id="bakedTexture" x="-10%" y="-10%" width="120%" height="120%">
+<feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" seed="17" result="grain"/>
+<feColorMatrix in="grain" type="saturate" values="0" result="mono"/>
+<feComponentTransfer><feFuncA type="table" tableValues="0 .22"/></feComponentTransfer>
+<feBlend in="SourceGraphic" mode="multiply"/>
+</filter>
+<radialGradient id="cookieBake" cx="36%" cy="27%" r="78%">
+<stop offset="0" stop-color="#e9bd72"/>
+<stop offset=".48" stop-color="#c98a43"/>
+<stop offset=".82" stop-color="#a9632d"/>
+<stop offset="1" stop-color="#713916"/>
+</radialGradient>
+<linearGradient id="chip" x1="0" y1="0" x2=".8" y2="1">
+<stop stop-color="#713b32"/><stop offset=".38" stop-color="#49201d"/><stop offset="1" stop-color="#28100f"/>
+</linearGradient>
+<clipPath id="cookieClip">
+<path d="M119 7 C137 5 151 13 164 18 C181 25 194 38 205 53 C216 68 222 84 226 101 C231 120 228 137 224 154 C220 173 210 190 196 204 C183 218 165 227 146 231 C126 235 107 230 88 226 C69 222 51 213 37 199 C23 185 14 168 10 149 C6 130 8 111 12 93 C16 74 24 57 38 43 C51 29 68 19 86 13 C98 9 108 8 119 7Z"/>
+</clipPath>
+</defs>
+<path d="M119 7 C137 5 151 13 164 18 C181 25 194 38 205 53 C216 68 222 84 226 101 C231 120 228 137 224 154 C220 173 210 190 196 204 C183 218 165 227 146 231 C126 235 107 230 88 226 C69 222 51 213 37 199 C23 185 14 168 10 149 C6 130 8 111 12 93 C16 74 24 57 38 43 C51 29 68 19 86 13 C98 9 108 8 119 7Z" fill="#713b19" stroke="#5a2a12" stroke-width="3"/>
+<g clip-path="url(#cookieClip)">
+<rect x="5" y="5" width="230" height="230" fill="url(#cookieBake)"/>
+<rect x="5" y="5" width="230" height="230" filter="url(#bakedTexture)" opacity=".5"/>
+<g fill="none" stroke="#75401f" stroke-linecap="round" stroke-linejoin="round" opacity=".72">
+<path d="M111 10 L105 27 L112 38 L103 48 L110 58 L99 69 L104 80" stroke-width="3"/>
+<path d="M112 27 L128 33 L139 26 L151 31" stroke-width="2.4"/>
+<path d="M33 76 L48 82 L55 96 L68 101 L72 114" stroke-width="3"/>
+<path d="M16 132 L33 126 L44 135 L58 132 L68 143" stroke-width="2.5"/>
+<path d="M78 218 L82 201 L96 192 L99 178 L112 168" stroke-width="3"/>
+<path d="M151 225 L145 208 L154 194 L150 181 L162 168" stroke-width="2.6"/>
+<path d="M218 154 L202 148 L194 135 L179 132 L171 120" stroke-width="3"/>
+<path d="M204 66 L188 71 L181 84 L166 88" stroke-width="2.4"/>
+<path d="M61 43 L72 53 L85 50 L93 61" stroke-width="2"/>
+<path d="M174 201 L184 188 L198 184 L207 170" stroke-width="2"/>
+</g>
+<g fill="#8a4d27" opacity=".42">
+<ellipse cx="50" cy="112" rx="8" ry="3"/><ellipse cx="90" cy="91" rx="5" ry="3"/>
+<ellipse cx="174" cy="105" rx="7" ry="3"/><ellipse cx="125" cy="207" rx="9" ry="3"/>
+<ellipse cx="60" cy="178" rx="7" ry="3"/><ellipse cx="190" cy="157" rx="6" ry="3"/>
+</g>
+<g fill="url(#chip)" stroke="#54251d" stroke-width="2">
+<path d="M92 83 Q101 74 111 80 L126 87 L133 99 L128 115 L115 122 L96 119 L84 108 L84 94Z"/>
+<path d="M155 58 Q165 52 174 60 L181 70 L177 81 L164 84 L151 76Z"/>
+<path d="M44 159 Q51 150 62 155 L68 165 L63 176 L49 179 L39 170Z"/>
+<path d="M126 151 Q137 143 146 151 L153 164 L147 176 L132 180 L120 169Z"/>
+<path d="M174 177 Q183 166 193 172 L198 184 L191 195 L177 196 L168 187Z"/>
+<path d="M91 27 Q100 21 108 27 L116 36 L109 44 L96 42 L87 34Z"/>
+</g>
+<g fill="#a86b55" opacity=".62">
+<path d="M91 87 Q101 78 110 84 L118 89 Q104 85 96 96Z"/>
+<path d="M157 61 Q166 56 172 64 L175 69 Q166 64 158 69Z"/>
+<path d="M44 161 Q52 154 59 158 L63 163 Q53 160 47 168Z"/>
+<path d="M128 153 Q137 147 144 155 L147 161 Q137 155 130 162Z"/>
+</g>
+<g fill="#f0c783" opacity=".35">
+<path d="M20 91 Q34 53 65 35 Q51 56 43 78Z"/>
+<path d="M70 18 Q95 8 112 13 Q91 17 79 31Z"/>
+<path d="M28 170 Q37 194 58 207 Q39 201 27 184Z"/>
+</g>
+</g>
+</svg>
+</button>
 <div id="cursorHands"></div>
 </div>
 <div class="cookie-buttons">
@@ -179,429 +193,272 @@ body.corrupted:before{content:"SYSTEM ERROR // COOKIE EMPIRE CORRUPTED";position
 </main>
 
 <script>
-// Large-number system: stores numbers as a mantissa and exponent.
-// This prevents ordinary JavaScript number overflow.
 class BigCookieNumber{
- constructor(m=0,e=0){
-  this.m=Number(m)||0;
-  this.e=Number(e)||0;
-  this.normalize();
- }
- normalize(){
-  if(this.m===0||!Number.isFinite(this.m)){this.m=0;this.e=0;return;}
-  while(Math.abs(this.m)>=10){this.m/=10;this.e++;}
-  while(Math.abs(this.m)<1){this.m*=10;this.e--;}
- }
- static from(v){
-  if(v instanceof BigCookieNumber)return new BigCookieNumber(v.m,v.e);
-  if(v&&typeof v==="object"&&"m" in v)return new BigCookieNumber(v.m,v.e);
-  if(typeof v==="string"){
-   if(v.includes("e")){let p=v.toLowerCase().split("e");return new BigCookieNumber(Number(p[0]),Number(p[1]));}
-   v=Number(v);
-  }
-  if(!Number.isFinite(Number(v)))return new BigCookieNumber(0);
-  if(Number(v)===0)return new BigCookieNumber(0);
-  let n=Number(v),e=Math.floor(Math.log10(Math.abs(n)));
-  return new BigCookieNumber(n/Math.pow(10,e),e);
- }
- static add(a,b){
-  a=BigCookieNumber.from(a);b=BigCookieNumber.from(b);
-  if(a.m===0)return b;if(b.m===0)return a;
-  if(a.e<b.e)[a,b]=[b,a];
-  if(a.e-b.e>16)return a;
-  return new BigCookieNumber(a.m+b.m*Math.pow(10,b.e-a.e),a.e);
- }
- static sub(a,b){return BigCookieNumber.add(a,BigCookieNumber.mul(b,-1));}
- static mul(a,b){
-  a=BigCookieNumber.from(a);b=BigCookieNumber.from(b);
-  if(a.m===0||b.m===0)return new BigCookieNumber(0);
-  return new BigCookieNumber(a.m*b.m,a.e+b.e);
- }
- static div(a,b){
-  a=BigCookieNumber.from(a);b=BigCookieNumber.from(b);
-  if(b.m===0)return new BigCookieNumber(0);
-  if(a.m===0)return new BigCookieNumber(0);
-  return new BigCookieNumber(a.m/b.m,a.e-b.e);
- }
- static compare(a,b){
-  a=BigCookieNumber.from(a);b=BigCookieNumber.from(b);
-  if(a.m===0&&b.m===0)return 0;
-  if(a.m<0&&b.m>=0)return -1;
-  if(a.m>=0&&b.m<0)return 1;
-  if(a.e!==b.e)return a.e>b.e?Math.sign(a.m):-Math.sign(a.m);
-  return Math.sign(a.m-b.m);
- }
- static pow(base,power){
-  let result=BigCookieNumber.from(1);
-  let factor=BigCookieNumber.from(base);
-  let n=Math.max(0,Math.floor(power));
-  while(n>0){
-   if(n%2===1)result=BigCookieNumber.mul(result,factor);
-   factor=BigCookieNumber.mul(factor,factor);
-   n=Math.floor(n/2);
-  }
-  return result;
- }
- toJSON(){return {m:this.m,e:this.e};}
+constructor(m=0,e=0){this.m=Number(m)||0;this.e=Number(e)||0;this.normalize()}
+normalize(){
+if(this.m===0||!Number.isFinite(this.m)){this.m=0;this.e=0;return}
+while(Math.abs(this.m)>=10){this.m/=10;this.e++}
+while(Math.abs(this.m)<1){this.m*=10;this.e--}
 }
-
-function B(n){return BigCookieNumber.from(n);}
-function add(a,b){return BigCookieNumber.add(a,b);}
-function sub(a,b){return BigCookieNumber.sub(a,b);}
-function mul(a,b){return BigCookieNumber.mul(a,b);}
-function div(a,b){return BigCookieNumber.div(a,b);}
-function cmp(a,b){return BigCookieNumber.compare(a,b);}
-
+static from(v){
+if(v instanceof BigCookieNumber)return new BigCookieNumber(v.m,v.e);
+if(v&&typeof v==="object"&&"m" in v)return new BigCookieNumber(v.m,v.e);
+if(typeof v==="string"){if(v.includes("e")){let p=v.toLowerCase().split("e");return new BigCookieNumber(Number(p[0]),Number(p[1]))}v=Number(v)}
+if(!Number.isFinite(Number(v)))return new BigCookieNumber(0);
+if(Number(v)===0)return new BigCookieNumber(0);
+let n=Number(v),e=Math.floor(Math.log10(Math.abs(n)));
+return new BigCookieNumber(n/Math.pow(10,e),e)
+}
+static add(a,b){
+a=BigCookieNumber.from(a);b=BigCookieNumber.from(b);
+if(a.m===0)return b;if(b.m===0)return a;
+if(a.e<b.e)[a,b]=[b,a];
+if(a.e-b.e>16)return a;
+return new BigCookieNumber(a.m+b.m*Math.pow(10,b.e-a.e),a.e)
+}
+static sub(a,b){return BigCookieNumber.add(a,BigCookieNumber.mul(b,-1))}
+static mul(a,b){
+a=BigCookieNumber.from(a);b=BigCookieNumber.from(b);
+if(a.m===0||b.m===0)return new BigCookieNumber(0);
+return new BigCookieNumber(a.m*b.m,a.e+b.e)
+}
+static div(a,b){
+a=BigCookieNumber.from(a);b=BigCookieNumber.from(b);
+if(b.m===0||a.m===0)return new BigCookieNumber(0);
+return new BigCookieNumber(a.m/b.m,a.e-b.e)
+}
+static compare(a,b){
+a=BigCookieNumber.from(a);b=BigCookieNumber.from(b);
+if(a.m===0&&b.m===0)return 0;
+if(a.m<0&&b.m>=0)return -1;
+if(a.m>=0&&b.m<0)return 1;
+if(a.e!==b.e)return a.e>b.e?Math.sign(a.m):-Math.sign(a.m);
+return Math.sign(a.m-b.m)
+}
+static pow(base,power){
+let result=BigCookieNumber.from(1),factor=BigCookieNumber.from(base),n=Math.max(0,Math.floor(power));
+while(n>0){if(n%2===1)result=BigCookieNumber.mul(result,factor);factor=BigCookieNumber.mul(factor,factor);n=Math.floor(n/2)}
+return result
+}
+toJSON(){return {m:this.m,e:this.e}}
+}
+function B(n){return BigCookieNumber.from(n)}
+function add(a,b){return BigCookieNumber.add(a,b)}
+function sub(a,b){return BigCookieNumber.sub(a,b)}
+function mul(a,b){return BigCookieNumber.mul(a,b)}
+function div(a,b){return BigCookieNumber.div(a,b)}
+function cmp(a,b){return BigCookieNumber.compare(a,b)}
 function format(value){
- const n=B(value);
- if(n.m===0)return "0";
- if(n.e<3)return Number(n.m*Math.pow(10,n.e)).toLocaleString(undefined,{maximumFractionDigits:2});
- const names=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg","Uvg","Dvg","Tvg","Qavg","Qivg","Sxvg","Spvg","Ocvg","Novg","Tt","Qatt","Qitt","Sxtt","Sptt","Octt","Nott"];
- const group=Math.floor(n.e/3);
- if(group<names.length){
-  const scaled=n.m*Math.pow(10,n.e-group*3);
-  return scaled.toFixed(2)+names[group];
- }
- return n.m.toFixed(3)+"e"+n.e;
+const n=B(value);
+if(n.m===0)return "0";
+if(n.e<3)return Number(n.m*Math.pow(10,n.e)).toLocaleString(undefined,{maximumFractionDigits:2});
+const names=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg","Uvg","Dvg","Tvg","Qavg","Qivg","Sxvg","Spvg","Ocvg","Novg","Tt","Qatt","Qitt","Sxtt","Sptt","Octt","Nott"];
+const group=Math.floor(n.e/3);
+if(group<names.length){const scaled=n.m*Math.pow(10,n.e-group*3);return scaled.toFixed(2)+names[group]}
+return n.m.toFixed(3)+"e"+n.e
 }
 
-// Original 21 buildings remain unchanged. New buildings extend the game.
 const buildingData=[
- ["Cursor","👆",15,0.15],
- ["Grandma","👵",100,1.1],
- ["Farm","🌾",650,7],
- ["Mine","⛏️",4200,48],
- ["Factory","🏭",28000,330],
- ["Bank","🏦",190000,2300],
- ["Temple","🏛️",1300000,16000],
- ["Wizard Tower","🧙",9000000,115000],
- ["Cookie Planet","🪐",65000000,850000],
- ["Cookie Portal","🌀",470000000,6500000],
- ["Time Machine","⏳",3400000000,49000000],
- ["Antimatter Condenser","⚛️",25000000000,370000000],
- ["Prism","💎",180000000000,2800000000],
- ["Chancemaker","🎰",1300000000000,21000000000],
- ["Fractal Engine","🔷",9500000000000,160000000000],
- ["JavaScript Console","💻",70000000000000,1200000000000],
- ["Idleverse","🌌",520000000000000,9000000000000],
- ["Cortex Baker","🧠",3900000000000000,70000000000000],
- ["Cookie Dragon","🐉",29000000000000000,530000000000000],
- ["Cosmic Oven","🌠",220000000000000000,4100000000000000],
- ["Multiverse Bakery","🌌",1650000000000000000,32000000000000000],
-
- ["Time Machine Factory","⌛",12500000000000000000,250000000000000000],
- ["Galaxy Cookie Mine","🌌",95000000000000000000,1800000000000000000],
- ["Dark Matter Oven","🌑",720000000000000000000,13500000000000000000],
- ["Reality Creator","🪄",5500000000000000000000,105000000000000000000],
- ["Black Hole Bakery","🕳️",42000000000000000000000,820000000000000000000],
- ["Universe Factory","🌠",320000000000000000000000,6400000000000000000000],
- ["Infinity Engine","♾️",2500000000000000000000000,50000000000000000000000],
- ["Omniverse Bakery","🌐",19000000000000000000000000,390000000000000000000000],
- ["God Cookie Temple","✨",145000000000000000000000000,3000000000000000000000000],
- ["Eternal Cookie Machine","⏱️",1100000000000000000000000000,23000000000000000000000000],
- ["Dimension Destroyer","🔮",8500000000000000000000000000,175000000000000000000000000],
- ["Cosmic Cookie Core","☀️",65000000000000000000000000000,1350000000000000000000000000],
- ["Multiverse Generator","🌀",500000000000000000000000000000,10500000000000000000000000000],
- ["Eternity Bakery","🌟",3900000000000000000000000000000,82000000000000000000000000000],
- ["Cookie Singularity","⚫",30000000000000000000000000000000,650000000000000000000000000000]
+["Cursor","👆",15,0.15],["Grandma","👵",100,1.1],["Farm","🌾",650,7],
+["Mine","⛏️",4200,48],["Factory","🏭",28000,330],["Bank","🏦",190000,2300],
+["Temple","🏛️",1300000,16000],["Wizard Tower","🧙",9000000,115000],
+["Cookie Planet","🪐",65000000,850000],["Cookie Portal","🌀",470000000,6500000],
+["Time Machine","⏳",3400000000,49000000],["Antimatter Condenser","⚛️",25000000000,370000000],
+["Prism","💎",180000000000,2800000000],["Chancemaker","🎰",1300000000000,21000000000],
+["Fractal Engine","🔷",9500000000000,160000000000],["JavaScript Console","💻",70000000000000,1200000000000],
+["Idleverse","🌌",520000000000000,9000000000000],["Cortex Baker","🧠",3900000000000000,70000000000000],
+["Cookie Dragon","🐉",29000000000000000,530000000000000],["Cosmic Oven","🌠",220000000000000000,4100000000000000],
+["Multiverse Bakery","🌌",1650000000000000000,32000000000000000],
+["Time Machine Factory","⌛",12500000000000000000,250000000000000000],
+["Galaxy Cookie Mine","🌌",95000000000000000000,1800000000000000000],
+["Dark Matter Oven","🌑",720000000000000000000,13500000000000000000],
+["Reality Creator","🪄",5500000000000000000000,105000000000000000000],
+["Black Hole Bakery","🕳️",42000000000000000000000,820000000000000000000],
+["Universe Factory","🌠",320000000000000000000000,6400000000000000000000],
+["Infinity Engine","♾️",2500000000000000000000000,50000000000000000000000],
+["Omniverse Bakery","🌐",19000000000000000000000000,390000000000000000000000],
+["God Cookie Temple","✨",145000000000000000000000000,3000000000000000000000000],
+["Eternal Cookie Machine","⏱️",1100000000000000000000000000,23000000000000000000000000],
+["Dimension Destroyer","🔮",8500000000000000000000000000,175000000000000000000000000],
+["Cosmic Cookie Core","☀️",65000000000000000000000000000,1350000000000000000000000000],
+["Multiverse Generator","🌀",500000000000000000000000000000,10500000000000000000000000000],
+["Eternity Bakery","🌟",3900000000000000000000000000000,82000000000000000000000000000],
+["Cookie Singularity","⚫",30000000000000000000000000000000,650000000000000000000000000000]
 ];
 
-const buildings=buildingData.map((d,i)=>({
- name:d[0],icon:d[1],base:B(String(d[2])),baseCps:B(String(d[3])),
- count:0,multiplier:1,description:i>=9?"A powerful late-game cookie business.":""
-}));
-
+const buildings=buildingData.map((d,i)=>({name:d[0],icon:d[1],base:B(String(d[2])),baseCps:B(String(d[3])),count:0,multiplier:1,description:i>=9?"A powerful late-game cookie business.":""}));
 let cookies=B(0),totalCookies=B(0),clicks=0,clickPower=B(1),clickUpgradeCost=B(50);
-let globalMultiplier=1,boughtUpgrades=[],clickFrenzyEnd=0,corruptionTimer=null;
+let globalMultiplier=1,clickFrenzyEnd=0;
 
 const upgrades=[];
 buildingData.forEach((d,i)=>{
- upgrades.push({name:d[0]+" Production I",description:"Double "+d[0]+" production.",cost:mul(B(String(d[2])),12),building:i,factor:2,requirement:10,bought:false});
- upgrades.push({name:d[0]+" Production II",description:"Double "+d[0]+" production again.",cost:mul(B(String(d[2])),65),building:i,factor:2,requirement:25,bought:false});
+upgrades.push({name:d[0]+" Production I",description:"Double "+d[0]+" production.",cost:mul(B(String(d[2])),12),building:i,factor:2,requirement:10,bought:false});
+upgrades.push({name:d[0]+" Production II",description:"Double "+d[0]+" production again.",cost:mul(B(String(d[2])),65),building:i,factor:2,requirement:25,bought:false});
 });
 upgrades.push(
- {name:"Better Fingers",description:"Double your clicking power.",cost:B(250),effect:"click2",bought:false},
- {name:"Mega Clicking",description:"Triple your clicking power.",cost:B(25000),effect:"click3",bought:false},
- {name:"Cookie Technology",description:"Increase all building production by 50%.",cost:B(500000),effect:"global",factor:1.5,bought:false},
- {name:"Industrial Revolution",description:"Double all building production.",cost:B(25000000),effect:"global",factor:2,bought:false},
- {name:"Intergalactic Baking",description:"Triple all building production.",cost:B(2500000000),effect:"global",factor:3,bought:false},
- {name:"Reality-Bending Recipes",description:"Multiply all production by 5.",cost:B("1e24"),effect:"global",factor:5,bought:false},
- {name:"Infinite Oven",description:"Multiply all production by 10.",cost:B("1e33"),effect:"global",factor:10,bought:false}
+{name:"Better Fingers",description:"Double your clicking power.",cost:B(250),effect:"click2",bought:false},
+{name:"Mega Clicking",description:"Triple your clicking power.",cost:B(25000),effect:"click3",bought:false},
+{name:"Cookie Technology",description:"Increase all building production by 50%.",cost:B(500000),effect:"global",factor:1.5,bought:false},
+{name:"Industrial Revolution",description:"Double all building production.",cost:B(25000000),effect:"global",factor:2,bought:false},
+{name:"Intergalactic Baking",description:"Triple all building production.",cost:B(2500000000),effect:"global",factor:3,bought:false},
+{name:"Reality-Bending Recipes",description:"Multiply all production by 5.",cost:B("1e24"),effect:"global",factor:5,bought:false},
+{name:"Infinite Oven",description:"Multiply all production by 10.",cost:B("1e33"),effect:"global",factor:10,bought:false}
 );
 
 const achievements=[
- {name:"First Cookie",description:"Earn your first cookie.",check:()=>cmp(totalCookies,1)>=0},
- {name:"Cookie Collector",description:"Earn 100 cookies.",check:()=>cmp(totalCookies,100)>=0},
- {name:"Cookie Fanatic",description:"Earn 1,000 cookies.",check:()=>cmp(totalCookies,1000)>=0},
- {name:"Cookie Millionaire",description:"Earn 1 million cookies.",check:()=>cmp(totalCookies,1000000)>=0},
- {name:"Cookie Billionaire",description:"Earn 1 billion cookies.",check:()=>cmp(totalCookies,1000000000)>=0},
- {name:"Big Business",description:"Own 25 buildings.",check:()=>buildings.reduce((a,b)=>a+b.count,0)>=25},
- {name:"Portal Pioneer",description:"Buy your first Cookie Portal.",check:()=>buildings[9].count>=1},
- {name:"Time Traveler",description:"Buy your first Time Machine.",check:()=>buildings[10].count>=1},
- {name:"Beyond the Stars",description:"Buy your first Cookie Planet.",check:()=>buildings[8].count>=1},
- {name:"Dragon Keeper",description:"Buy your first Cookie Dragon.",check:()=>buildings[18].count>=1},
- {name:"Multiverse Mogul",description:"Buy your first Multiverse Bakery.",check:()=>buildings[20].count>=1},
- {name:"Infinity Explorer",description:"Buy your first Infinity Engine.",check:()=>buildings[27].count>=1},
- {name:"Eternal Baker",description:"Buy your first Eternity Bakery.",check:()=>buildings[34].count>=1},
- {name:"Cookie Universe",description:"Buy your first Cookie Singularity.",check:()=>buildings[35].count>=1}
+{name:"First Cookie",description:"Earn your first cookie.",check:()=>cmp(totalCookies,1)>=0},
+{name:"Cookie Collector",description:"Earn 100 cookies.",check:()=>cmp(totalCookies,100)>=0},
+{name:"Cookie Fanatic",description:"Earn 1,000 cookies.",check:()=>cmp(totalCookies,1000)>=0},
+{name:"Cookie Millionaire",description:"Earn 1 million cookies.",check:()=>cmp(totalCookies,1000000)>=0},
+{name:"Cookie Billionaire",description:"Earn 1 billion cookies.",check:()=>cmp(totalCookies,1000000000)>=0},
+{name:"Big Business",description:"Own 25 buildings.",check:()=>buildings.reduce((a,b)=>a+b.count,0)>=25},
+{name:"Portal Pioneer",description:"Buy your first Cookie Portal.",check:()=>buildings[9].count>=1},
+{name:"Time Traveler",description:"Buy your first Time Machine.",check:()=>buildings[10].count>=1},
+{name:"Beyond the Stars",description:"Buy your first Cookie Planet.",check:()=>buildings[8].count>=1},
+{name:"Dragon Keeper",description:"Buy your first Cookie Dragon.",check:()=>buildings[18].count>=1},
+{name:"Multiverse Mogul",description:"Buy your first Multiverse Bakery.",check:()=>buildings[20].count>=1},
+{name:"Infinity Explorer",description:"Buy your first Infinity Engine.",check:()=>buildings[27].count>=1},
+{name:"Eternal Baker",description:"Buy your first Eternity Bakery.",check:()=>buildings[34].count>=1},
+{name:"Cookie Universe",description:"Buy your first Cookie Singularity.",check:()=>buildings[35].count>=1}
 ];
 
-function buildingCost(b){
- return mul(b.base,BigCookieNumber.pow(1.15,b.count));
-}
+function buildingCost(b){return mul(b.base,BigCookieNumber.pow(1.15,b.count))}
 function getCPS(){
- let total=B(0);
- buildings.forEach(b=>{
-  total=add(total,mul(mul(b.baseCps,b.count),b.multiplier*globalMultiplier));
- });
- return total;
+let total=B(0);
+buildings.forEach(b=>{total=add(total,mul(mul(b.baseCps,b.count),b.multiplier*globalMultiplier))});
+return total
 }
 function earn(amount){
- amount=B(amount);
- if(cmp(amount,0)<=0)return;
- cookies=add(cookies,amount);
- totalCookies=add(totalCookies,amount);
- update();
+amount=B(amount);if(cmp(amount,0)<=0)return;
+cookies=add(cookies,amount);totalCookies=add(totalCookies,amount);update()
 }
 function showFloater(x,y,message){
- const f=document.createElement("div");
- f.className="floater";f.textContent=message;
- f.style.left=x+"px";f.style.top=y+"px";
- document.body.appendChild(f);setTimeout(()=>f.remove(),900);
+const f=document.createElement("div");f.className="floater";f.textContent=message;
+f.style.left=x+"px";f.style.top=y+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),900)
 }
-
 document.getElementById("bigCookie").addEventListener("click",e=>{
- const power=mul(clickPower,Date.now()<clickFrenzyEnd?10:1);
- earn(power);clicks++;
- showFloater(e.clientX,e.clientY,"+"+format(power));
- update();
+const power=mul(clickPower,Date.now()<clickFrenzyEnd?10:1);
+earn(power);clicks++;showFloater(e.clientX,e.clientY,"+"+format(power));update()
 });
-
 function buyBuilding(i){
- const b=buildings[i],cost=buildingCost(b);
- if(cmp(cookies,cost)<0)return;
- cookies=sub(cookies,cost);b.count++;
- update();saveGame();
+const b=buildings[i],cost=buildingCost(b);if(cmp(cookies,cost)<0)return;
+cookies=sub(cookies,cost);b.count++;update();saveGame()
 }
 function buyClickPower(){
- if(cmp(cookies,clickUpgradeCost)<0)return;
- cookies=sub(cookies,clickUpgradeCost);
- clickPower=add(clickPower,mul(clickPower,.5));
- clickUpgradeCost=mul(clickUpgradeCost,2.2);
- update();saveGame();
+if(cmp(cookies,clickUpgradeCost)<0)return;
+cookies=sub(cookies,clickUpgradeCost);clickPower=add(clickPower,mul(clickPower,.5));
+clickUpgradeCost=mul(clickUpgradeCost,2.2);update();saveGame()
 }
 function buySpecial(i){
- const u=upgrades[i];
- if(u.bought||cmp(cookies,u.cost)<0)return;
- if(u.building!==undefined&&buildings[u.building].count<u.requirement)return;
- cookies=sub(cookies,u.cost);u.bought=true;
- if(u.building!==undefined)buildings[u.building].multiplier*=u.factor;
- else if(u.effect==="click2")clickPower=mul(clickPower,2);
- else if(u.effect==="click3")clickPower=mul(clickPower,3);
- else if(u.effect==="global")globalMultiplier*=u.factor;
- update();saveGame();
+const u=upgrades[i];if(u.bought||cmp(cookies,u.cost)<0)return;
+if(u.building!==undefined&&buildings[u.building].count<u.requirement)return;
+cookies=sub(cookies,u.cost);u.bought=true;
+if(u.building!==undefined)buildings[u.building].multiplier*=u.factor;
+else if(u.effect==="click2")clickPower=mul(clickPower,2);
+else if(u.effect==="click3")clickPower=mul(clickPower,3);
+else if(u.effect==="global")globalMultiplier*=u.factor;
+update();saveGame()
 }
-
 function renderBuildings(){
- const box=document.getElementById("buildings");
- box.innerHTML="";
- buildings.forEach((b,i)=>{
-  const cost=buildingCost(b);
-  const unlocked=i===0||cmp(totalCookies,mul(b.base,.55))>=0;
-  const actualCps=mul(b.baseCps,b.multiplier*globalMultiplier);
-  const div=document.createElement("div");
-  div.className="item"+(unlocked?"":" locked");
-  div.innerHTML=`
-   <h3>${b.icon} ${b.name}</h3>
-   <p>Owned: ${format(b.count)}</p>
-   <p>Produces: ${format(actualCps)} cookies/sec each</p>
-   <p>Total production: ${format(mul(actualCps,b.count))} cookies/sec</p>
-   <p>Cost: ${format(cost)} cookies</p>
-   ${unlocked?`<button ${cmp(cookies,cost)<0?"disabled":""} onclick="buyBuilding(${i})">Buy ${b.name}</button>`:`<p>🔒 Unlock at ${format(mul(b.base,.55))} lifetime cookies</p>`}`;
-  box.appendChild(div);
- });
+const box=document.getElementById("buildings");box.innerHTML="";
+buildings.forEach((b,i)=>{
+const cost=buildingCost(b),unlocked=i===0||cmp(totalCookies,mul(b.base,.55))>=0;
+const actualCps=mul(b.baseCps,b.multiplier*globalMultiplier),div=document.createElement("div");
+div.className="item"+(unlocked?"":" locked");
+div.innerHTML=`<h3>${b.icon} ${b.name}</h3><p>Owned: ${format(b.count)}</p><p>Produces: ${format(actualCps)} cookies/sec each</p><p>Total production: ${format(mul(actualCps,b.count))} cookies/sec</p><p>Cost: ${format(cost)} cookies</p>${unlocked?`<button ${cmp(cookies,cost)<0?"disabled":""} onclick="buyBuilding(${i})">Buy ${b.name}</button>`:`<p>🔒 Unlock at ${format(mul(b.base,.55))} lifetime cookies</p>`}`;
+box.appendChild(div)
+})
 }
 function renderUpgrades(){
- const box=document.getElementById("specialUpgrades");
- box.innerHTML="";
- upgrades.forEach((u,i)=>{
-  let unlocked=true,requirementText="";
-  if(u.building!==undefined){
-   unlocked=buildings[u.building].count>=u.requirement;
-   requirementText="Requires "+u.requirement+" "+buildings[u.building].name+"s";
-  }
-  const div=document.createElement("div");
-  div.className="item"+(unlocked?"":" locked");
-  div.innerHTML=`
-   <h3>${u.bought?"✅":"⭐"} ${u.name}</h3>
-   <p>${u.description}</p>
-   <p>${u.bought?"Purchased":format(u.cost)+" cookies"}</p>
-   ${!unlocked?`<p>🔒 ${requirementText}</p>`:""}
-   <button ${u.bought||!unlocked||cmp(cookies,u.cost)<0?"disabled":""} onclick="buySpecial(${i})">${u.bought?"Purchased":"Buy Upgrade"}</button>`;
-  box.appendChild(div);
- });
+const box=document.getElementById("specialUpgrades");box.innerHTML="";
+upgrades.forEach((u,i)=>{
+let unlocked=true,requirementText="";
+if(u.building!==undefined){unlocked=buildings[u.building].count>=u.requirement;requirementText="Requires "+u.requirement+" "+buildings[u.building].name+"s"}
+const div=document.createElement("div");div.className="item"+(unlocked?"":" locked");
+div.innerHTML=`<h3>${u.bought?"✅":"⭐"} ${u.name}</h3><p>${u.description}</p><p>${u.bought?"Purchased":format(u.cost)+" cookies"}</p>${!unlocked?`<p>🔒 ${requirementText}</p>`:""}<button ${u.bought||!unlocked||cmp(cookies,u.cost)<0?"disabled":""} onclick="buySpecial(${i})">${u.bought?"Purchased":"Buy Upgrade"}</button>`;
+box.appendChild(div)
+})
 }
 function renderAchievements(){
- const box=document.getElementById("achievements");
- box.innerHTML="";
- achievements.forEach(a=>{
-  const unlocked=a.check(),div=document.createElement("div");
-  div.className="achievement "+(unlocked?"unlocked":"");
-  div.textContent=(unlocked?"🏅 ":"🔒 ")+a.name+" — "+a.description;
-  box.appendChild(div);
- });
+const box=document.getElementById("achievements");box.innerHTML="";
+achievements.forEach(a=>{
+const unlocked=a.check(),div=document.createElement("div");
+div.className="achievement "+(unlocked?"unlocked":"");
+div.textContent=(unlocked?"🏅 ":"🔒 ")+a.name+" — "+a.description;box.appendChild(div)
+})
 }
-
-// White pointer cursors. The amount is capped visually so the game stays smooth.
 function renderCursorHands(){
- const box=document.getElementById("cursorHands");
- const amount=Math.min(buildings[0].count,24);
- if(box.childElementCount!==amount){
-  box.innerHTML="";
-  for(let i=0;i<amount;i++){
-   const hand=document.createElement("span");
-   hand.className="cursor-hand";
-   hand.style.setProperty("--angle",(360*i/Math.max(amount,1))+"deg");
-   hand.style.setProperty("--delay",(-i*.12)+"s");
-   hand.innerHTML=`<svg viewBox="0 0 24 32" aria-hidden="true"><g class="cursor-tip"><path d="M5 2.5c1.2 0 2 1 2 2.2v10.1l1.1-1.3c1.1-1.2 2.7-1.3 3.8-.3l1.2 1.1c1.2-.5 2.6.1 3.1 1.3 1.4-.1 2.4 1 2.4 2.4v4.1c0 5-3.1 8.2-7.8 8.2h-1c-2.5 0-4.3-1.1-5.5-3.1L1.5 20c-.8-1.2-.4-2.8.8-3.5 1-.6 2.1-.3 2.8.5V4.7c0-1.2.8-2.2 1.9-2.2z"/></g></svg>`;
-   box.appendChild(hand);
-  }
- }
+const box=document.getElementById("cursorHands"),amount=Math.min(buildings[0].count,24);
+if(box.childElementCount!==amount){
+box.innerHTML="";
+for(let i=0;i<amount;i++){
+const hand=document.createElement("span");hand.className="cursor-hand";
+hand.style.setProperty("--angle",(360*i/Math.max(amount,1))+"deg");
+hand.style.setProperty("--delay",(-i*.12)+"s");
+hand.innerHTML=`<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M2 2 H9 V8 H15 V14 H21 V20 H27 V26 H33 V32 H27 V38 H21 V42 H15 V38 H9 V32 H5 V26 H2 V20 H7 V14 H2 Z"/></svg>`;
+box.appendChild(hand)
+}
+}
 }
 function update(){
- document.getElementById("cookieCount").textContent=format(cookies)+" Cookies";
- document.getElementById("totalCookies").textContent=format(totalCookies);
- document.getElementById("cps").textContent=format(getCPS());
- document.getElementById("clickPower").textContent=format(clickPower);
- document.getElementById("cookieRate").textContent=format(getCPS())+" cookies per second";
- document.getElementById("clicks").textContent=format(clicks);
- document.getElementById("buildingCount").textContent=buildings.reduce((a,b)=>a+b.count,0);
- document.getElementById("lifetime").textContent=format(totalCookies);
- document.getElementById("clickUpgradeButton").textContent="⬆️ Upgrade Click ("+format(clickUpgradeCost)+")";
- document.getElementById("clickUpgradeButton").disabled=cmp(cookies,clickUpgradeCost)<0;
- renderBuildings();renderUpgrades();renderAchievements();renderCursorHands();
+document.getElementById("cookieCount").textContent=format(cookies)+" Cookies";
+document.getElementById("totalCookies").textContent=format(totalCookies);
+document.getElementById("cps").textContent=format(getCPS());
+document.getElementById("clickPower").textContent=format(clickPower);
+document.getElementById("cookieRate").textContent=format(getCPS())+" cookies per second";
+document.getElementById("clicks").textContent=format(clicks);
+document.getElementById("buildingCount").textContent=buildings.reduce((a,b)=>a+b.count,0);
+document.getElementById("lifetime").textContent=format(totalCookies);
+document.getElementById("clickUpgradeButton").textContent="⬆️ Upgrade Click ("+format(clickUpgradeCost)+")";
+document.getElementById("clickUpgradeButton").disabled=cmp(cookies,clickUpgradeCost)<0;
+renderBuildings();renderUpgrades();renderAchievements();renderCursorHands()
 }
-
 function saveGame(){
- const data={
-  lastSavedAt:Date.now(),cookies,totalCookies,clicks,clickPower,clickUpgradeCost,
-  globalMultiplier,
-  buildings:buildings.map(b=>({count:b.count,multiplier:b.multiplier})),
-  upgrades:upgrades.map(u=>u.bought)
- };
- localStorage.setItem("cookieEmpireSave",JSON.stringify(data));
+const data={lastSavedAt:Date.now(),cookies,totalCookies,clicks,clickPower,clickUpgradeCost,globalMultiplier,buildings:buildings.map(b=>({count:b.count,multiplier:b.multiplier})),upgrades:upgrades.map(u=>u.bought)};
+localStorage.setItem("cookieEmpireSave",JSON.stringify(data))
 }
 function loadGame(){
- const saved=localStorage.getItem("cookieEmpireSave");
- if(!saved)return;
- try{
-  const d=JSON.parse(saved);
-  cookies=B(d.cookies||0);totalCookies=B(d.totalCookies||0);
-  clicks=Number(d.clicks)||0;clickPower=B(d.clickPower||1);
-  clickUpgradeCost=B(d.clickUpgradeCost||50);
-  globalMultiplier=Number(d.globalMultiplier)||1;
-  if(Array.isArray(d.buildings))d.buildings.forEach((b,i)=>{
-   if(buildings[i]){
-    buildings[i].count=Number(b.count)||0;
-    buildings[i].multiplier=Number(b.multiplier)||1;
-   }
-  });
-  if(Array.isArray(d.upgrades))d.upgrades.forEach((v,i)=>{
-   if(upgrades[i])upgrades[i].bought=!!v;
-  });
-  const elapsed=Math.max(0,Math.min((Date.now()-(Number(d.lastSavedAt)||Date.now()))/1000,86400));
-  const offline=mul(getCPS(),elapsed);
-  if(cmp(offline,0)>0){
-   cookies=add(cookies,offline);totalCookies=add(totalCookies,offline);
-   document.getElementById("offlineStatus").textContent="🌙 While you were away: +"+format(offline)+" cookies!";
-  }
- }catch(e){console.warn("Save could not be loaded.",e);}
+const saved=localStorage.getItem("cookieEmpireSave");if(!saved)return;
+try{
+const d=JSON.parse(saved);cookies=B(d.cookies||0);totalCookies=B(d.totalCookies||0);
+clicks=Number(d.clicks)||0;clickPower=B(d.clickPower||1);clickUpgradeCost=B(d.clickUpgradeCost||50);
+globalMultiplier=Number(d.globalMultiplier)||1;
+if(Array.isArray(d.buildings))d.buildings.forEach((b,i)=>{if(buildings[i]){buildings[i].count=Number(b.count)||0;buildings[i].multiplier=Number(b.multiplier)||1}});
+if(Array.isArray(d.upgrades))d.upgrades.forEach((v,i)=>{if(upgrades[i])upgrades[i].bought=!!v});
+const elapsed=Math.max(0,Math.min((Date.now()-(Number(d.lastSavedAt)||Date.now()))/1000,86400));
+const offline=mul(getCPS(),elapsed);
+if(cmp(offline,0)>0){cookies=add(cookies,offline);totalCookies=add(totalCookies,offline);document.getElementById("offlineStatus").textContent="🌙 While you were away: +"+format(offline)+" cookies!"}
+}catch(e){console.warn("Save could not be loaded.",e)}
 }
 function resetGame(){
- if(!confirm("Are you sure? This erases this browser's Cookie Empire progress."))return;
- localStorage.removeItem("cookieEmpireSave");
- location.reload();
-}
-
-function beginCorruption(){
- document.body.classList.add("corrupted");
- document.getElementById("cheatStatus").textContent="⚠️ CORRUPTION ACTIVE. Your game will be erased in 60 seconds!";
- const end=Date.now()+60000;
- localStorage.setItem("cookieEmpireCorruption",String(end));
- if(corruptionTimer)clearTimeout(corruptionTimer);
- corruptionTimer=setTimeout(()=>{
-  localStorage.removeItem("cookieEmpireSave");
-  localStorage.removeItem("cookieEmpireCorruption");
-  localStorage.removeItem("cookieEmpireScores");
-  location.reload();
- },60000);
+if(!confirm("Are you sure? This erases this browser's Cookie Empire progress."))return;
+localStorage.removeItem("cookieEmpireSave");location.reload()
 }
 function redeemCheat(){
- const input=document.getElementById("cheatCode");
- const code=input.value.trim().toLowerCase();
- const status=document.getElementById("cheatStatus");
- if(!code){status.textContent="Enter a code first.";return;}
- if(code==="donniedisease"){
-  if(localStorage.getItem("cookieEmpireCorruption")){status.textContent="Corruption is already active!";return;}
-  beginCorruption();
- }else if(code==="zachisthebest"){
-  earn(B(1000000000));status.textContent="🍪 +1 BILLION cookies added!";
- }else if(code==="cookiestorm"){
-  earn(B(10000000));status.textContent="🌪️ Cookie Storm! +10 million cookies!";
- }else if(code==="grandmaarmy"){
-  buildings[1].count+=100;update();status.textContent="👵 You received 100 Grandmas!";
- }else if(code==="clickfrenzy"){
-  clickFrenzyEnd=Date.now()+60000;
-  status.textContent="⚡ Click Frenzy! Your clicking power is 10x for 60 seconds!";
- }else{
-  status.textContent="❌ Invalid code. Try another one!";
- }
- input.value="";saveGame();
+const input=document.getElementById("cheatCode"),code=input.value.trim().toLowerCase(),status=document.getElementById("cheatStatus");
+if(!code){status.textContent="Enter a code first.";return}
+if(code==="zachisthebest"){earn(B(1000000000));status.textContent="🍪 +1 BILLION cookies added!"}
+else if(code==="cookiestorm"){earn(B(10000000));status.textContent="🌪️ Cookie Storm! +10 million cookies!"}
+else if(code==="grandmaarmy"){buildings[1].count+=100;update();status.textContent="👵 You received 100 Grandmas!"}
+else if(code==="clickfrenzy"){clickFrenzyEnd=Date.now()+60000;status.textContent="⚡ Click Frenzy! Your clicking power is 10x for 60 seconds!"}
+else{status.textContent="❌ Invalid code. Try another one!"}
+input.value="";saveGame()
 }
 function submitScore(){
- const name=document.getElementById("playerName").value.trim()||"Player";
- const scores=JSON.parse(localStorage.getItem("cookieEmpireScores")||"[]");
- scores.push({name,score:totalCookies});
- scores.sort((a,b)=>cmp(b.score,a.score));scores.splice(10);
- localStorage.setItem("cookieEmpireScores",JSON.stringify(scores));
- renderLeaderboard();
- document.getElementById("scoreStatus").textContent="Score submitted!";
+const name=document.getElementById("playerName").value.trim()||"Player";
+const scores=JSON.parse(localStorage.getItem("cookieEmpireScores")||"[]");
+scores.push({name,score:totalCookies});scores.sort((a,b)=>cmp(b.score,a.score));scores.splice(10);
+localStorage.setItem("cookieEmpireScores",JSON.stringify(scores));renderLeaderboard();
+document.getElementById("scoreStatus").textContent="Score submitted!"
 }
 function renderLeaderboard(){
- const scores=JSON.parse(localStorage.getItem("cookieEmpireScores")||"[]");
- const list=document.getElementById("leaderboard");list.innerHTML="";
- if(!scores.length){list.innerHTML="<li>No scores yet!</li>";return;}
- scores.forEach(s=>{
-  const li=document.createElement("li");
-  li.textContent=s.name+" — "+format(s.score);
-  list.appendChild(li);
- });
+const scores=JSON.parse(localStorage.getItem("cookieEmpireScores")||"[]"),list=document.getElementById("leaderboard");list.innerHTML="";
+if(!scores.length){list.innerHTML="<li>No scores yet!</li>";return}
+scores.forEach(s=>{const li=document.createElement("li");li.textContent=s.name+" — "+format(s.score);list.appendChild(li)})
 }
-
-const corruptionEnd=Number(localStorage.getItem("cookieEmpireCorruption"));
-if(corruptionEnd){
- const remaining=corruptionEnd-Date.now();
- if(remaining<=0){
-  localStorage.removeItem("cookieEmpireSave");
-  localStorage.removeItem("cookieEmpireCorruption");
- }else{
-  document.body.classList.add("corrupted");
-  corruptionTimer=setTimeout(()=>{
-   localStorage.removeItem("cookieEmpireSave");
-   localStorage.removeItem("cookieEmpireCorruption");
-   localStorage.removeItem("cookieEmpireScores");
-   location.reload();
-  },remaining);
- }
-}
-
 loadGame();renderLeaderboard();update();saveGame();
-setInterval(()=>{
- const amount=div(getCPS(),10);
- if(cmp(amount,0)>0)earn(amount);
-},100);
-setInterval(saveGame,15000);
-window.addEventListener("beforeunload",saveGame);
+setInterval(()=>{const amount=div(getCPS(),10);if(cmp(amount,0)>0)earn(amount)},100);
+setInterval(saveGame,15000);window.addEventListener("beforeunload",saveGame);
 </script>
 </body>
 </html>
