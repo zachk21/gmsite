@@ -44,6 +44,8 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .item h3{margin:0 0 6px;color:#ffe0a3;font-size:16px}
 .item p{margin:5px 0;color:#e9c99b;font-size:13px}
 .item button{width:100%;margin-top:7px}
+.buy-row{display:flex;gap:7px;width:100%;margin-top:7px}
+.buy-row button{width:50%;flex:1;min-width:0;margin-top:0;padding:9px 6px;font-size:13px}
 .item .secondary-buy{background:#8cbbd8;color:#102536}
 .item .secondary-buy:hover{background:#b9e2f8}
 .item.locked{opacity:.7;border-style:dashed}
@@ -185,7 +187,10 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 </div>
 <div class="cookie-buttons">
 <button onclick="saveGame()">💾 Save Game</button>
-<button id="clickUpgradeButton" onclick="buyClickPowerAll()">⬆️ Buy Max Click Upgrades</button>
+<div class="buy-row" style="max-width:390px;margin:0 auto">
+<button id="clickUpgradeOneButton" onclick="buyClickPowerOne()">⬆️ Buy 1 Click Upgrade</button>
+<button id="clickUpgradeButton" onclick="buyClickPowerAll()">⬆️ Buy All Click Upgrades</button>
+</div>
 <button onclick="resetGame()">🔄 Reset Game</button>
 </div>
 </section>
@@ -298,6 +303,12 @@ function cmp(a,b){return BigCookieNumber.compare(a,b)}
 function format(value){
 const n=B(value);
 if(n.m===0)return "0";
+if(n.e>=308){
+const tier=Math.max(1,rebirthCount+1);
+const superscript=["","²","³","⁴","⁵","⁶","⁷","⁸","⁹","¹⁰"];
+const digits=String(tier).replace(/[0-9]/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]);
+return "Infinity"+(tier===1?"":(superscript[tier]||digits));
+}
 if(n.e<3)return Number(n.m*Math.pow(10,n.e)).toLocaleString(undefined,{maximumFractionDigits:2});
 const names=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg","Uvg","Dvg","Tvg","Qavg","Qivg","Sxvg","Spvg","Ocvg","Novg","Tt","Qatt","Qitt","Sxtt","Sptt","Octt","Nott"];
 const group=Math.floor(n.e/3);
@@ -355,7 +366,7 @@ let rebirthCount=0;
 let buildingUpgradeLevels=buildingData.map(()=>0);
 function prestigeScale(){return B("1e"+(308*rebirthCount))}
 function rebirthTarget(){return B("1e"+(308*(rebirthCount+1)))}
-function rebirthTargetLabel(){return rebirthCount===0?"Infinity (1e308)":"Infinity "+["","²","³","⁴","⁵","⁶","⁷","⁸","⁹","¹⁰"][Math.min(rebirthCount+1,9)]+" (1e"+(308*(rebirthCount+1))+")"}
+function rebirthTargetLabel(){return format(rebirthTarget())+" ("+rebirthTarget().m.toFixed(1)+"e"+rebirthTarget().e+")"}
 
 const upgrades=[];
 buildingData.slice(0,46).forEach((d,i)=>{
@@ -419,22 +430,50 @@ document.getElementById("bigCookie").addEventListener("click",e=>{
 const power=mul(clickPower,Date.now()<clickFrenzyEnd?10:1);
 earn(power);clicks++;showFloater(e.clientX,e.clientY,"+"+format(power));update()
 });
-function buyBuilding(i){buyBuildingAll(i)}
+function buyBuilding(i){buyBuildingOne(i)}
+function buyBuildingOne(i){
+const b=buildings[i],cost=buildingCost(b);
+if(cmp(cookies,cost)<0)return;
+cookies=sub(cookies,cost);b.count++;update();saveGame()
+}
 function buyBuildingAll(i){
 const b=buildings[i];let bought=0;
 while(bought<10000){const cost=buildingCost(b);if(cmp(cookies,cost)<0)break;cookies=sub(cookies,cost);b.count++;bought++}
 if(bought){update();saveGame()}
 }
 function buyClickPower(){buyClickPowerAll()}
+function buyClickPowerOne(){
+if(cmp(cookies,clickUpgradeCost)<0)return;
+cookies=sub(cookies,clickUpgradeCost);
+clickPower=add(clickPower,mul(clickPower,.12));
+clickUpgradeCost=mul(clickUpgradeCost,1.85);
+update();saveGame()
+}
 function buyClickPowerAll(){
 let bought=0;
-while(bought<10000&&cmp(cookies,clickUpgradeCost)>=0){cookies=sub(cookies,clickUpgradeCost);clickPower=add(clickPower,mul(clickPower,.12));clickUpgradeCost=mul(clickUpgradeCost,1.85);bought++}
+while(bought<10000&&cmp(cookies,clickUpgradeCost)>=0){
+cookies=sub(cookies,clickUpgradeCost);
+clickPower=add(clickPower,mul(clickPower,.12));
+clickUpgradeCost=mul(clickUpgradeCost,1.85);
+bought++
+}
 if(bought){update();saveGame()}
 }
 function buildingUpgradeCost(i){return mul(mul(buildings[i].base,prestigeScale()),mul(BigCookieNumber.pow(8,buildingUpgradeLevels[i]+1),500))}
-function buyBuildingUpgrade(i){
-if(buildings[i].count<10)return;const cost=buildingUpgradeCost(i);if(cmp(cookies,cost)<0)return;
+function buyBuildingUpgradeOne(i){
+if(buildings[i].count<10)return;
+const cost=buildingUpgradeCost(i);if(cmp(cookies,cost)<0)return;
 cookies=sub(cookies,cost);buildingUpgradeLevels[i]++;buildings[i].multiplier*=1.5;update();saveGame()
+}
+function buyBuildingUpgradeAll(i){
+if(buildings[i].count<10)return;
+let bought=0;
+while(bought<10000){
+const cost=buildingUpgradeCost(i);
+if(cmp(cookies,cost)<0)break;
+cookies=sub(cookies,cost);buildingUpgradeLevels[i]++;buildings[i].multiplier*=1.5;bought++;
+}
+if(bought){update();saveGame()}
 }
 function buyAllSpecial(){
 let bought=0;
@@ -470,7 +509,7 @@ buildings.forEach((b,i)=>{
 const cost=buildingCost(b),unlocked=i===0||cmp(totalCookies,mul(mul(b.base,.55),prestigeScale()))>=0;
 const actualCps=mul(mul(b.baseCps,prestigeScale()),b.multiplier*globalMultiplier),div=document.createElement("div");
 div.className="item"+(unlocked?"":" locked");
-div.innerHTML=`<h3>${b.icon} ${b.name}</h3><p>Owned: ${format(b.count)}</p><p>Produces: ${format(actualCps)} cookies/sec each</p><p>Total production: ${format(mul(actualCps,b.count))} cookies/sec</p><p>Cost: ${format(cost)} cookies</p>${unlocked?`<button ${cmp(cookies,cost)<0?"disabled":""} onclick="buyBuildingAll(${i})">Buy All ${b.name}s</button><button class="secondary-buy" ${b.count<10||cmp(cookies,buildingUpgradeCost(i))<0?"disabled":""} onclick="buyBuildingUpgrade(${i})">Upgrade Production (Lv. ${buildingUpgradeLevels[i]}) — ${format(buildingUpgradeCost(i))}</button>`:`<p>🔒 Unlock at ${format(mul(mul(b.base,.55),prestigeScale()))} lifetime cookies</p>`}`;
+div.innerHTML=`<h3>${b.icon} ${b.name}</h3><p>Owned: ${format(b.count)}</p><p>Produces: ${format(actualCps)} cookies/sec each</p><p>Total production: ${format(mul(actualCps,b.count))} cookies/sec</p><p>Cost for next: ${format(cost)} cookies</p>${unlocked?`<div class="buy-row"><button ${cmp(cookies,cost)<0?"disabled":""} onclick="buyBuildingOne(${i})">Buy 1</button><button ${cmp(cookies,cost)<0?"disabled":""} onclick="buyBuildingAll(${i})">Buy All</button></div><p>Production upgrade Lv. ${buildingUpgradeLevels[i]} — next cost: ${format(buildingUpgradeCost(i))}</p><div class="buy-row"><button class="secondary-buy" ${b.count<10||cmp(cookies,buildingUpgradeCost(i))<0?"disabled":""} onclick="buyBuildingUpgradeOne(${i})">Upgrade 1</button><button class="secondary-buy" ${b.count<10||cmp(cookies,buildingUpgradeCost(i))<0?"disabled":""} onclick="buyBuildingUpgradeAll(${i})">Upgrade All</button></div>`:`<p>🔒 Unlock at ${format(mul(mul(b.base,.55),prestigeScale()))} lifetime cookies</p>`}`;
 box.appendChild(div)
 })
 }
@@ -509,9 +548,9 @@ hand.style.setProperty("--angle",angle+"deg");
 hand.style.setProperty("--radius",radius);
 hand.style.setProperty("--delay",(-i*.11)+"s");
 hand.innerHTML=`<svg viewBox="0 0 24 32" aria-hidden="true">
-  <g transform="translate(12, 16) rotate(155) translate(-9, -13)">
-    <path d="M2 2 L2 23 L7 18 L11 26 L14 24.5 L10 16.5 L17 16.5 Z" fill="#ffffff" stroke="#111111" stroke-width="2.2" stroke-linejoin="miter"/>
-  </g>
+<g transform="translate(12, 16) rotate(155) translate(-9, -13)">
+<path d="M2 2 L2 23 L7 18 L11 26 L14 24.5 L10 16.5 L17 16.5 Z" fill="#ffffff" stroke="#111111" stroke-width="2.2" stroke-linejoin="miter"/>
+</g>
 </svg>`;
 box.appendChild(hand)
 }
@@ -526,7 +565,9 @@ document.getElementById("cookieRate").textContent=format(getCPS())+" cookies per
 document.getElementById("clicks").textContent=format(clicks);
 document.getElementById("buildingCount").textContent=buildings.reduce((a,b)=>a+b.count,0);
 document.getElementById("lifetime").textContent=format(totalCookies);
-document.getElementById("clickUpgradeButton").textContent="⬆️ Buy Max Click Upgrades ("+format(clickUpgradeCost)+" next)";
+document.getElementById("clickUpgradeOneButton").textContent="⬆️ Buy 1 ("+format(clickUpgradeCost)+")";
+document.getElementById("clickUpgradeOneButton").disabled=cmp(cookies,clickUpgradeCost)<0;
+document.getElementById("clickUpgradeButton").textContent="⬆️ Buy All Click Upgrades";
 document.getElementById("clickUpgradeButton").disabled=cmp(cookies,clickUpgradeCost)<0;
 document.getElementById("rebirthInfo").textContent="Rebirths: "+rebirthCount+" | Current target: "+rebirthTargetLabel()+" cookies. Next run scales buildings to "+format(prestigeScale())+".";
 document.getElementById("rebirthButton").disabled=cmp(cookies,rebirthTarget())<0;
