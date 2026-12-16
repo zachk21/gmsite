@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,22 +17,23 @@ h1{margin:0;font-size:clamp(30px,5vw,48px);color:#ffcf70;text-shadow:0 3px 8px #
 main{max-width:1450px;margin:auto;padding:14px}
 .panel{background:rgba(49,27,17,.96);border:1px solid #98603a;border-radius:16px;padding:17px;box-shadow:0 6px 18px #0005}
 .panel h2{color:#ffcf70;margin:0 0 14px;text-align:center}
-.cookie-panel{text-align:center;padding:20px 12px 25px;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#263f59 0%,#172b40 68%,#101d2b 100%)}
-.cookie-panel h2{margin-bottom:5px}
-#cookieCount{font-size:clamp(27px,5vw,42px);font-weight:bold;color:#ffe1a1;margin:12px 0 3px}
-#cookieRate{color:#e9c99b;margin-bottom:8px}
-#offlineStatus{color:#ffe1a1;font-size:14px;min-height:20px;margin:4px 0 10px}
-.cookie-stage{position:relative;width:320px;height:320px;max-width:100%;margin:10px auto 15px}
-#bigCookie{position:absolute;left:50%;top:50%;width:230px;height:230px;transform:translate(-50%,-50%);cursor:pointer;user-select:none;border:0;background:transparent;z-index:2;padding:0;transition:filter .12s,transform .12s}
-#bigCookie svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 9px #0009)}
-#bigCookie:hover{filter:brightness(1.06)}
-#bigCookie:active{filter:brightness(.92);transform:translate(-50%,-50%) scale(.965)}
+.cookie-panel{text-align:center;padding:20px 12px 25px;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#2a547e 0%,#183554 62%,#0f2238 100%)}
+.cookie-panel h2{margin-bottom:5px;position:relative;z-index:2}
+#cookieCount{font-size:clamp(27px,5vw,42px);font-weight:bold;color:#fff;text-shadow:0 2px 6px #000a;margin:12px 0 3px;position:relative;z-index:2}
+#cookieRate{color:#d8e8f8;margin-bottom:8px;position:relative;z-index:2}
+#offlineStatus{color:#ffe1a1;font-size:14px;min-height:20px;margin:4px 0 10px;position:relative;z-index:2}
+.cookie-stage{position:relative;width:340px;height:340px;max-width:100%;margin:10px auto 15px;display:flex;align-items:center;justify-content:center}
+.sunbeams{position:absolute;width:330px;height:330px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.08) 0deg 15deg,transparent 15deg 30deg);-webkit-mask-image:radial-gradient(circle,#000 35%,transparent 72%);mask-image:radial-gradient(circle,#000 35%,transparent 72%);animation:spinBeams 38s linear infinite;pointer-events:none;z-index:1}
+@keyframes spinBeams{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+#bigCookie{position:absolute;left:50%;top:50%;width:224px;height:224px;transform:translate(-50%,-50%);cursor:pointer;user-select:none;border:0;background:transparent;z-index:2;padding:0;transition:transform .08s cubic-bezier(.22,1.6,.36,1),filter .12s}
+#bigCookie svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 12px rgba(0,0,0,.65))}
+#bigCookie:hover{transform:translate(-50%,-50%) scale(1.035);filter:brightness(1.05)}
+#bigCookie:active{transform:translate(-50%,-50%) scale(.94);filter:brightness(.95)}
 #cursorHands{position:absolute;inset:0;pointer-events:none;z-index:3}
-.cursor-hand{position:absolute;width:43px;height:48px;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-137px);transform-origin:50% 50%;filter:drop-shadow(3px 4px 1px #0009);animation:cursorTap 1.05s steps(2,end) infinite;animation-delay:var(--delay);image-rendering:pixelated}
+.cursor-hand{position:absolute;width:30px;height:36px;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(var(--radius));transform-origin:50% 50%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.75));animation:cursorTap 1.1s ease-in-out infinite;animation-delay:var(--delay)}
 .cursor-hand svg{width:100%;height:100%;overflow:visible;shape-rendering:crispEdges}
-.cursor-hand svg path{fill:#fff;stroke:#171717;stroke-width:2.6;stroke-linejoin:miter;stroke-linecap:square}
-@keyframes cursorTap{0%,100%{margin-top:0}45%,60%{margin-top:5px}}
-.cookie-buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:10px}
+@keyframes cursorTap{0%,100%{margin-top:0}50%{margin-top:7px}}
+.cookie-buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:10px;position:relative;z-index:2}
 button{border:none;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:bold;background:#d58b38;color:#281408;transition:.15s}
 button:hover{background:#ffc46b;transform:translateY(-2px)}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
@@ -43,7 +45,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .item p{margin:5px 0;color:#e9c99b;font-size:13px}
 .item button{width:100%;margin-top:7px}
 .item.locked{opacity:.7;border-style:dashed}
-.floater{position:fixed;pointer-events:none;font-weight:bold;color:#ffe49c;font-size:21px;animation:floatUp .9s forwards;z-index:4}
+.floater{position:fixed;pointer-events:none;font-weight:bold;color:#fff;text-shadow:0 2px 4px #000;font-size:21px;animation:floatUp .9s forwards;z-index:4}
 @keyframes floatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-65px)}}
 .achievement{padding:9px;margin-bottom:7px;background:#59351f;border-radius:8px;color:#bca58d}
 .achievement.unlocked{color:#ffe1a1;border:1px solid #d58b38}
@@ -77,68 +79,103 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 <div id="cookieRate">Earn cookies by clicking!</div>
 <div id="offlineStatus" aria-live="polite"></div>
 <div class="cookie-stage">
+<div class="sunbeams"></div>
 <button id="bigCookie" type="button" title="Click to bake cookies" aria-label="Bake cookies">
 <svg viewBox="0 0 240 240" role="img" aria-hidden="true">
 <defs>
-<filter id="bakedTexture" x="-10%" y="-10%" width="120%" height="120%">
-<feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" seed="17" result="grain"/>
-<feColorMatrix in="grain" type="saturate" values="0" result="mono"/>
-<feComponentTransfer><feFuncA type="table" tableValues="0 .22"/></feComponentTransfer>
-<feBlend in="SourceGraphic" mode="multiply"/>
-</filter>
-<radialGradient id="cookieBake" cx="36%" cy="27%" r="78%">
-<stop offset="0" stop-color="#e9bd72"/>
-<stop offset=".48" stop-color="#c98a43"/>
-<stop offset=".82" stop-color="#a9632d"/>
-<stop offset="1" stop-color="#713916"/>
+<radialGradient id="ccDough" cx="38%" cy="32%" r="68%">
+<stop offset="0%" stop-color="#f2c478"/>
+<stop offset="45%" stop-color="#d49345"/>
+<stop offset="78%" stop-color="#aa6327"/>
+<stop offset="93%" stop-color="#7c3f14"/>
+<stop offset="100%" stop-color="#58290b"/>
 </radialGradient>
-<linearGradient id="chip" x1="0" y1="0" x2=".8" y2="1">
-<stop stop-color="#713b32"/><stop offset=".38" stop-color="#49201d"/><stop offset="1" stop-color="#28100f"/>
+<radialGradient id="ccInnerGlow" cx="35%" cy="28%" r="55%">
+<stop offset="0%" stop-color="#ffe09e" stop-opacity="0.55"/>
+<stop offset="100%" stop-color="#ffe09e" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="ccChipGrad" x1="0%" y1="0%" x2="85%" y2="100%">
+<stop offset="0%" stop-color="#592c18"/>
+<stop offset="45%" stop-color="#38180c"/>
+<stop offset="100%" stop-color="#1e0a04"/>
 </linearGradient>
-<clipPath id="cookieClip">
-<path d="M119 7 C137 5 151 13 164 18 C181 25 194 38 205 53 C216 68 222 84 226 101 C231 120 228 137 224 154 C220 173 210 190 196 204 C183 218 165 227 146 231 C126 235 107 230 88 226 C69 222 51 213 37 199 C23 185 14 168 10 149 C6 130 8 111 12 93 C16 74 24 57 38 43 C51 29 68 19 86 13 C98 9 108 8 119 7Z"/>
+<filter id="ccDoughGrain" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" seed="9" result="noise"/>
+<feColorMatrix type="saturate" values="0" in="noise" result="gray"/>
+<feComponentTransfer in="gray" result="soft">
+<feFuncA type="table" tableValues="0 0.14"/>
+</feComponentTransfer>
+<feBlend in="SourceGraphic" in2="soft" mode="multiply"/>
+</filter>
+<clipPath id="ccSilhouette">
+<path d="M120 8 C140 7 156 14 172 22 C188 30 202 43 212 59 C222 75 229 93 231 112 C233 131 229 150 221 167 C213 184 200 199 184 210 C168 221 149 229 130 231 C111 233 91 229 74 221 C57 213 41 201 30 185 C19 169 11 151 9 132 C7 113 10 93 18 76 C26 59 38 43 54 32 C70 21 88 13 107 10 C112 9 116 8 120 8 Z"/>
 </clipPath>
 </defs>
-<path d="M119 7 C137 5 151 13 164 18 C181 25 194 38 205 53 C216 68 222 84 226 101 C231 120 228 137 224 154 C220 173 210 190 196 204 C183 218 165 227 146 231 C126 235 107 230 88 226 C69 222 51 213 37 199 C23 185 14 168 10 149 C6 130 8 111 12 93 C16 74 24 57 38 43 C51 29 68 19 86 13 C98 9 108 8 119 7Z" fill="#713b19" stroke="#5a2a12" stroke-width="3"/>
-<g clip-path="url(#cookieClip)">
-<rect x="5" y="5" width="230" height="230" fill="url(#cookieBake)"/>
-<rect x="5" y="5" width="230" height="230" filter="url(#bakedTexture)" opacity=".5"/>
-<g fill="none" stroke="#75401f" stroke-linecap="round" stroke-linejoin="round" opacity=".72">
-<path d="M111 10 L105 27 L112 38 L103 48 L110 58 L99 69 L104 80" stroke-width="3"/>
-<path d="M112 27 L128 33 L139 26 L151 31" stroke-width="2.4"/>
-<path d="M33 76 L48 82 L55 96 L68 101 L72 114" stroke-width="3"/>
-<path d="M16 132 L33 126 L44 135 L58 132 L68 143" stroke-width="2.5"/>
-<path d="M78 218 L82 201 L96 192 L99 178 L112 168" stroke-width="3"/>
-<path d="M151 225 L145 208 L154 194 L150 181 L162 168" stroke-width="2.6"/>
-<path d="M218 154 L202 148 L194 135 L179 132 L171 120" stroke-width="3"/>
-<path d="M204 66 L188 71 L181 84 L166 88" stroke-width="2.4"/>
-<path d="M61 43 L72 53 L85 50 L93 61" stroke-width="2"/>
-<path d="M174 201 L184 188 L198 184 L207 170" stroke-width="2"/>
+<path d="M120 8 C140 7 156 14 172 22 C188 30 202 43 212 59 C222 75 229 93 231 112 C233 131 229 150 221 167 C213 184 200 199 184 210 C168 221 149 229 130 231 C111 233 91 229 74 221 C57 213 41 201 30 185 C19 169 11 151 9 132 C7 113 10 93 18 76 C26 59 38 43 54 32 C70 21 88 13 107 10 C112 9 116 8 120 8 Z" fill="#4f2309" stroke="#3b1805" stroke-width="3"/>
+<g clip-path="url(#ccSilhouette)">
+<rect x="0" y="0" width="240" height="240" fill="url(#ccDough)"/>
+<rect x="0" y="0" width="240" height="240" filter="url(#ccDoughGrain)"/>
+<rect x="0" y="0" width="240" height="240" fill="url(#ccInnerGlow)"/>
+<g fill="#874619" opacity="0.45">
+<circle cx="62" cy="48" r="3.2"/><circle cx="145" cy="36" r="2.8"/>
+<circle cx="188" cy="96" r="3.5"/><circle cx="44" cy="118" r="4"/>
+<circle cx="114" cy="136" r="3"/><circle cx="164" cy="144" r="3.6"/>
+<circle cx="88" cy="192" r="3.4"/><circle cx="148" cy="198" r="2.9"/>
+<circle cx="195" cy="152" r="3.1"/><circle cx="78" cy="94" r="2.5"/>
+<circle cx="126" cy="74" r="2.7"/><circle cx="104" cy="166" r="2.6"/>
 </g>
-<g fill="#8a4d27" opacity=".42">
-<ellipse cx="50" cy="112" rx="8" ry="3"/><ellipse cx="90" cy="91" rx="5" ry="3"/>
-<ellipse cx="174" cy="105" rx="7" ry="3"/><ellipse cx="125" cy="207" rx="9" ry="3"/>
-<ellipse cx="60" cy="178" rx="7" ry="3"/><ellipse cx="190" cy="157" rx="6" ry="3"/>
+<g fill="#f5cf86" opacity="0.35">
+<circle cx="61" cy="46.5" r="2"/><circle cx="144" cy="34.5" r="1.8"/>
+<circle cx="43" cy="116" r="2.4"/><circle cx="113" cy="134.5" r="2"/>
+<circle cx="87" cy="190.5" r="2.2"/><circle cx="125" cy="72.5" r="1.8"/>
 </g>
-<g fill="url(#chip)" stroke="#54251d" stroke-width="2">
-<path d="M92 83 Q101 74 111 80 L126 87 L133 99 L128 115 L115 122 L96 119 L84 108 L84 94Z"/>
-<path d="M155 58 Q165 52 174 60 L181 70 L177 81 L164 84 L151 76Z"/>
-<path d="M44 159 Q51 150 62 155 L68 165 L63 176 L49 179 L39 170Z"/>
-<path d="M126 151 Q137 143 146 151 L153 164 L147 176 L132 180 L120 169Z"/>
-<path d="M174 177 Q183 166 193 172 L198 184 L191 195 L177 196 L168 187Z"/>
-<path d="M91 27 Q100 21 108 27 L116 36 L109 44 L96 42 L87 34Z"/>
+<g fill="none" stroke="#6f3611" stroke-width="2.2" stroke-linecap="round" opacity="0.55">
+<path d="M98 16 Q103 28 96 39"/>
+<path d="M26 95 Q40 99 48 92"/>
+<path d="M214 128 Q199 124 191 131"/>
+<path d="M118 223 Q122 208 114 199"/>
 </g>
-<g fill="#a86b55" opacity=".62">
-<path d="M91 87 Q101 78 110 84 L118 89 Q104 85 96 96Z"/>
-<path d="M157 61 Q166 56 172 64 L175 69 Q166 64 158 69Z"/>
-<path d="M44 161 Q52 154 59 158 L63 163 Q53 160 47 168Z"/>
-<path d="M128 153 Q137 147 144 155 L147 161 Q137 155 130 162Z"/>
+<g transform="translate(56, 54)">
+<path d="M4 14 L14 3 L29 6 L34 19 L24 31 L9 28 Z" fill="#6b3818" opacity="0.55" transform="translate(0,3)"/>
+<path d="M4 14 L14 3 L29 6 L34 19 L24 31 L9 28 Z" fill="url(#ccChipGrad)" stroke="#240d05" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M9 13 L15 6 L25 8 L17 12 Z" fill="#824c38" opacity="0.65"/>
 </g>
-<g fill="#f0c783" opacity=".35">
-<path d="M20 91 Q34 53 65 35 Q51 56 43 78Z"/>
-<path d="M70 18 Q95 8 112 13 Q91 17 79 31Z"/>
-<path d="M28 170 Q37 194 58 207 Q39 201 27 184Z"/>
+<g transform="translate(136, 40)">
+<path d="M3 12 L16 2 L31 8 L33 22 L19 29 L6 23 Z" fill="#6b3818" opacity="0.55" transform="translate(0,3)"/>
+<path d="M3 12 L16 2 L31 8 L33 22 L19 29 L6 23 Z" fill="url(#ccChipGrad)" stroke="#240d05" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M8 11 L16 5 L26 9 L16 11 Z" fill="#824c38" opacity="0.65"/>
 </g>
+<g transform="translate(96, 86)">
+<path d="M2 18 L15 3 L35 5 L42 21 L32 37 L11 35 Z" fill="#6b3818" opacity="0.6" transform="translate(0,3.5)"/>
+<path d="M2 18 L15 3 L35 5 L42 21 L32 37 L11 35 Z" fill="url(#ccChipGrad)" stroke="#240d05" stroke-width="2" stroke-linejoin="round"/>
+<path d="M8 16 L17 7 L31 8 L20 14 Z" fill="#8c5440" opacity="0.7"/>
+</g>
+<g transform="translate(174, 102)">
+<path d="M4 11 L17 2 L29 10 L27 24 L13 28 L3 20 Z" fill="#6b3818" opacity="0.55" transform="translate(0,3)"/>
+<path d="M4 11 L17 2 L29 10 L27 24 L13 28 L3 20 Z" fill="url(#ccChipGrad)" stroke="#240d05" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M8 10 L17 5 L24 10 L15 11 Z" fill="#824c38" opacity="0.6"/>
+</g>
+<g transform="translate(34, 128)">
+<path d="M3 14 L15 3 L28 7 L30 22 L17 30 L5 24 Z" fill="#6b3818" opacity="0.55" transform="translate(0,3)"/>
+<path d="M3 14 L15 3 L28 7 L30 22 L17 30 L5 24 Z" fill="url(#ccChipGrad)" stroke="#240d05" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M8 13 L15 6 L24 9 L15 12 Z" fill="#824c38" opacity="0.6"/>
+</g>
+<g transform="translate(128, 146)">
+<path d="M3 15 L17 3 L33 8 L35 24 L21 34 L6 28 Z" fill="#6b3818" opacity="0.6" transform="translate(0,3.5)"/>
+<path d="M3 15 L17 3 L33 8 L35 24 L21 34 L6 28 Z" fill="url(#ccChipGrad)" stroke="#240d05" stroke-width="2" stroke-linejoin="round"/>
+<path d="M9 14 L18 6 L28 10 L18 13 Z" fill="#8c5440" opacity="0.68"/>
+</g>
+<g transform="translate(68, 174)">
+<path d="M3 11 L14 2 L26 6 L27 19 L14 25 L4 19 Z" fill="#6b3818" opacity="0.55" transform="translate(0,3)"/>
+<path d="M3 11 L14 2 L26 6 L27 19 L14 25 L4 19 Z" fill="url(#ccChipGrad)" stroke="#240d05" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M7 10 L14 5 L22 7 L14 10 Z" fill="#824c38" opacity="0.6"/>
+</g>
+<g transform="translate(168, 166)">
+<path d="M2 10 L12 2 L23 6 L22 17 L11 21 L3 16 Z" fill="#6b3818" opacity="0.55" transform="translate(0,2.5)"/>
+<path d="M2 10 L12 2 L23 6 L22 17 L11 21 L3 16 Z" fill="url(#ccChipGrad)" stroke="#240d05" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M6 9 L12 4 L19 7 L12 9 Z" fill="#824c38" opacity="0.6"/>
+</g>
+<path d="M24 94 C32 52 68 22 114 16 C75 26 42 56 24 94 Z" fill="#ffe7b3" opacity="0.45"/>
 </g>
 </svg>
 </button>
@@ -176,7 +213,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 <h2>📜 Game Tips</h2>
 <div class="item">🍪 Click the big cookie to earn cookies.</div>
 <div class="item">👆 Cursors automatically tap your cookie and earn cookies.</div>
-<div class="item">⭐ Upgrades make your buildings much more powerful.</div>
+<div class="item">⭐ Buy repeatable building upgrades after owning 10 of that building. Each upgrade multiplies its production by 2.5x.</div>
 <div class="item">🏭 Buy more expensive buildings as your empire grows.</div>
 </div>
 </section>
@@ -283,15 +320,45 @@ const buildingData=[
 ["Cosmic Cookie Core","☀️",65000000000000000000000000000,1350000000000000000000000000],
 ["Multiverse Generator","🌀",500000000000000000000000000000,10500000000000000000000000000],
 ["Eternity Bakery","🌟",3900000000000000000000000000000,82000000000000000000000000000],
-["Cookie Singularity","⚫",30000000000000000000000000000000,650000000000000000000000000000]
+["Cookie Singularity","⚫",30000000000000000000000000000000,650000000000000000000000000000],
+["Chrono-Bakery Nexus","🧭","2.4e34","5.2e30"],
+["Quantum Dough Collider","🧬","1.9e35","4.1e31"],
+["Celestial Sugar Forge","☄️","1.5e36","3.3e32"],
+["Hyperdimensional Pantry","💠","1.2e37","2.6e33"],
+["Paradox Pastry Engine","♾️","9.5e37","2.1e34"],
+["Astral Yeast Citadel","🏰","7.6e38","1.7e35"],
+["Transcendental Oven","🔆","6.1e39","1.35e36"],
+["Omega Batter Reactor","⚛️","4.9e40","1.1e37"],
+["Genesis Crumb Architect","👑","3.9e41","8.8e37"],
+["The Absolute Cookie","🍪","3.2e42","7.2e38"],
+["Cookie Dimension","🪐","2.6e43","6.0e39"],
+["Quantum Reactor","⚛️","2.1e44","5.0e40"],
+["Galaxy Bakery","🌌","1.7e45","4.2e41"],
+["Time Distorter","⏳","1.4e46","3.5e42"],
+["Universal Cookie Core","🌠","1.2e47","3.0e43"]
 ];
 
 const buildings=buildingData.map((d,i)=>({name:d[0],icon:d[1],base:B(String(d[2])),baseCps:B(String(d[3])),count:0,multiplier:1,description:i>=9?"A powerful late-game cookie business.":""}));
-let cookies=B(0),totalCookies=B(0),clicks=0,clickPower=B(1),clickUpgradeCost=B(50);
+let cookies=B(0),totalCookies=B(0),clicks=0,clickPower=B(1),clickUpgradeCost=B(25);
 let globalMultiplier=1,clickFrenzyEnd=0;
+let buildingUpgradeLevels=buildingData.map(()=>0);
+
+function buildingUpgradeCost(b,i){
+return mul(b.base,mul(25,BigCookieNumber.pow(3,buildingUpgradeLevels[i]||0)));
+}
+function buyBuildingUpgrade(i){
+const b=buildings[i],cost=buildingUpgradeCost(b,i);
+if(b.count<10||cmp(cookies,cost)<0)return;
+cookies=sub(cookies,cost);
+buildingUpgradeLevels[i]=(buildingUpgradeLevels[i]||0)+1;
+b.multiplier*=2.5;
+update();saveGame();
+}
 
 const upgrades=[];
+const originalBuildingCount=46;
 buildingData.forEach((d,i)=>{
+if(i>=originalBuildingCount)return;
 upgrades.push({name:d[0]+" Production I",description:"Double "+d[0]+" production.",cost:mul(B(String(d[2])),12),building:i,factor:2,requirement:10,bought:false});
 upgrades.push({name:d[0]+" Production II",description:"Double "+d[0]+" production again.",cost:mul(B(String(d[2])),65),building:i,factor:2,requirement:25,bought:false});
 });
@@ -302,8 +369,16 @@ upgrades.push(
 {name:"Industrial Revolution",description:"Double all building production.",cost:B(25000000),effect:"global",factor:2,bought:false},
 {name:"Intergalactic Baking",description:"Triple all building production.",cost:B(2500000000),effect:"global",factor:3,bought:false},
 {name:"Reality-Bending Recipes",description:"Multiply all production by 5.",cost:B("1e24"),effect:"global",factor:5,bought:false},
-{name:"Infinite Oven",description:"Multiply all production by 10.",cost:B("1e33"),effect:"global",factor:10,bought:false}
+{name:"Infinite Oven",description:"Multiply all production by 10.",cost:B("1e33"),effect:"global",factor:10,bought:false},
+{name:"Quantum Yeast Synthesis",description:"Multiply all production by 15.",cost:B("1e38"),effect:"global",factor:15,bought:false},
+{name:"Omnipotent Baking",description:"Multiply all production by 25.",cost:B("1e43"),effect:"global",factor:25,bought:false}
 );
+
+buildingData.forEach((d,i)=>{
+if(i<originalBuildingCount)return;
+upgrades.push({name:d[0]+" Production I",description:"Double "+d[0]+" production.",cost:mul(B(String(d[2])),12),building:i,factor:2,requirement:10,bought:false});
+upgrades.push({name:d[0]+" Production II",description:"Double "+d[0]+" production again.",cost:mul(B(String(d[2])),65),building:i,factor:2,requirement:25,bought:false});
+});
 
 const achievements=[
 {name:"First Cookie",description:"Earn your first cookie.",check:()=>cmp(totalCookies,1)>=0},
@@ -319,7 +394,12 @@ const achievements=[
 {name:"Multiverse Mogul",description:"Buy your first Multiverse Bakery.",check:()=>buildings[20].count>=1},
 {name:"Infinity Explorer",description:"Buy your first Infinity Engine.",check:()=>buildings[27].count>=1},
 {name:"Eternal Baker",description:"Buy your first Eternity Bakery.",check:()=>buildings[34].count>=1},
-{name:"Cookie Universe",description:"Buy your first Cookie Singularity.",check:()=>buildings[35].count>=1}
+{name:"Cookie Universe",description:"Buy your first Cookie Singularity.",check:()=>buildings[35].count>=1},
+{name:"Quantum Baker",description:"Buy your first Quantum Dough Collider.",check:()=>buildings[37].count>=1},
+{name:"Paradox Chef",description:"Buy your first Paradox Pastry Engine.",check:()=>buildings[40].count>=1},
+{name:"Transcendental Master",description:"Buy your first Transcendental Oven.",check:()=>buildings[42].count>=1},
+{name:"Crumb Architect",description:"Buy your first Genesis Crumb Architect.",check:()=>buildings[44].count>=1},
+{name:"Absolute Perfection",description:"Buy The Absolute Cookie.",check:()=>buildings[45].count>=1}
 ];
 
 function buildingCost(b){return mul(b.base,BigCookieNumber.pow(1.15,b.count))}
@@ -347,7 +427,7 @@ cookies=sub(cookies,cost);b.count++;update();saveGame()
 function buyClickPower(){
 if(cmp(cookies,clickUpgradeCost)<0)return;
 cookies=sub(cookies,clickUpgradeCost);clickPower=add(clickPower,mul(clickPower,.5));
-clickUpgradeCost=mul(clickUpgradeCost,2.2);update();saveGame()
+clickUpgradeCost=mul(clickUpgradeCost,1.65);update();saveGame()
 }
 function buySpecial(i){
 const u=upgrades[i];if(u.bought||cmp(cookies,u.cost)<0)return;
@@ -364,8 +444,10 @@ const box=document.getElementById("buildings");box.innerHTML="";
 buildings.forEach((b,i)=>{
 const cost=buildingCost(b),unlocked=i===0||cmp(totalCookies,mul(b.base,.55))>=0;
 const actualCps=mul(b.baseCps,b.multiplier*globalMultiplier),div=document.createElement("div");
+const upgradeCost=buildingUpgradeCost(b,i),upgradeLevel=buildingUpgradeLevels[i]||0;
+const buildingUpgradeHTML=`<p>Permanent building upgrade level: ${upgradeLevel}</p><p>Next upgrade: 2.5x production for this building (${format(upgradeCost)} cookies)</p><button ${b.count<10||cmp(cookies,upgradeCost)<0?"disabled":""} onclick="buyBuildingUpgrade(${i})">${b.count<10?"Need 10 owned":"Upgrade "+b.name+" (2.5x)"}</button>`;
 div.className="item"+(unlocked?"":" locked");
-div.innerHTML=`<h3>${b.icon} ${b.name}</h3><p>Owned: ${format(b.count)}</p><p>Produces: ${format(actualCps)} cookies/sec each</p><p>Total production: ${format(mul(actualCps,b.count))} cookies/sec</p><p>Cost: ${format(cost)} cookies</p>${unlocked?`<button ${cmp(cookies,cost)<0?"disabled":""} onclick="buyBuilding(${i})">Buy ${b.name}</button>`:`<p>🔒 Unlock at ${format(mul(b.base,.55))} lifetime cookies</p>`}`;
+div.innerHTML=`<h3>${b.icon} ${b.name}</h3><p>Owned: ${format(b.count)}</p><p>Produces: ${format(actualCps)} cookies/sec each</p><p>Total production: ${format(mul(actualCps,b.count))} cookies/sec</p><p>Cost: ${format(cost)} cookies</p>${unlocked?`<button ${cmp(cookies,cost)<0?"disabled":""} onclick="buyBuilding(${i})">Buy ${b.name}</button>`:`<p>🔒 Unlock at ${format(mul(b.base,.55))} lifetime cookies</p>`}${buildingUpgradeHTML}`;
 box.appendChild(div)
 })
 }
@@ -388,14 +470,26 @@ div.textContent=(unlocked?"🏅 ":"🔒 ")+a.name+" — "+a.description;box.appe
 })
 }
 function renderCursorHands(){
-const box=document.getElementById("cursorHands"),amount=Math.min(buildings[0].count,24);
+const box=document.getElementById("cursorHands"),amount=Math.min(buildings[0].count,48);
 if(box.childElementCount!==amount){
 box.innerHTML="";
 for(let i=0;i<amount;i++){
-const hand=document.createElement("span");hand.className="cursor-hand";
-hand.style.setProperty("--angle",(360*i/Math.max(amount,1))+"deg");
-hand.style.setProperty("--delay",(-i*.12)+"s");
-hand.innerHTML=`<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M2 2 H9 V8 H15 V14 H21 V20 H27 V26 H33 V32 H27 V38 H21 V42 H15 V38 H9 V32 H5 V26 H2 V20 H7 V14 H2 Z"/></svg>`;
+const ring=i<24?0:1;
+const countInRing=ring===0?Math.min(amount,24):amount-24;
+const indexInRing=ring===0?i:i-24;
+const angleOffset=ring===1?(180/Math.max(countInRing,1)):0;
+const angle=(360*indexInRing/Math.max(countInRing,1))+angleOffset;
+const radius=ring===0?"-132px":"-156px";
+const hand=document.createElement("span");
+hand.className="cursor-hand";
+hand.style.setProperty("--angle",angle+"deg");
+hand.style.setProperty("--radius",radius);
+hand.style.setProperty("--delay",(-i*.11)+"s");
+hand.innerHTML=`<svg viewBox="0 0 24 32" aria-hidden="true">
+<g transform="translate(12, 16) rotate(155) translate(-9, -13)">
+<path d="M2 2 L2 23 L7 18 L11 26 L14 24.5 L10 16.5 L17 16.5 Z" fill="#ffffff" stroke="#111111" stroke-width="2.2" stroke-linejoin="miter"/>
+</g>
+</svg>`;
 box.appendChild(hand)
 }
 }
@@ -414,17 +508,19 @@ document.getElementById("clickUpgradeButton").disabled=cmp(cookies,clickUpgradeC
 renderBuildings();renderUpgrades();renderAchievements();renderCursorHands()
 }
 function saveGame(){
-const data={lastSavedAt:Date.now(),cookies,totalCookies,clicks,clickPower,clickUpgradeCost,globalMultiplier,buildings:buildings.map(b=>({count:b.count,multiplier:b.multiplier})),upgrades:upgrades.map(u=>u.bought)};
+const data={economyVersion:2,lastSavedAt:Date.now(),cookies,totalCookies,clicks,clickPower,clickUpgradeCost,globalMultiplier,buildingUpgradeLevels,buildings:buildings.map(b=>({count:b.count,multiplier:b.multiplier})),upgrades:upgrades.map(u=>u.bought)};
 localStorage.setItem("cookieEmpireSave",JSON.stringify(data))
 }
 function loadGame(){
 const saved=localStorage.getItem("cookieEmpireSave");if(!saved)return;
 try{
 const d=JSON.parse(saved);cookies=B(d.cookies||0);totalCookies=B(d.totalCookies||0);
-clicks=Number(d.clicks)||0;clickPower=B(d.clickPower||1);clickUpgradeCost=B(d.clickUpgradeCost||50);
+clicks=Number(d.clicks)||0;clickPower=B(d.clickPower||1);
+clickUpgradeCost=d.economyVersion>=2?B(d.clickUpgradeCost||25):mul(clickPower,25);
 globalMultiplier=Number(d.globalMultiplier)||1;
 if(Array.isArray(d.buildings))d.buildings.forEach((b,i)=>{if(buildings[i]){buildings[i].count=Number(b.count)||0;buildings[i].multiplier=Number(b.multiplier)||1}});
 if(Array.isArray(d.upgrades))d.upgrades.forEach((v,i)=>{if(upgrades[i])upgrades[i].bought=!!v});
+if(Array.isArray(d.buildingUpgradeLevels))d.buildingUpgradeLevels.forEach((v,i)=>{if(buildingUpgradeLevels[i]!==undefined)buildingUpgradeLevels[i]=Math.max(0,Number(v)||0)});
 const elapsed=Math.max(0,Math.min((Date.now()-(Number(d.lastSavedAt)||Date.now()))/1000,86400));
 const offline=mul(getCPS(),elapsed);
 if(cmp(offline,0)>0){cookies=add(cookies,offline);totalCookies=add(totalCookies,offline);document.getElementById("offlineStatus").textContent="🌙 While you were away: +"+format(offline)+" cookies!"}
