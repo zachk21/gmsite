@@ -44,6 +44,8 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .item h3{margin:0 0 6px;color:#ffe0a3;font-size:16px}
 .item p{margin:5px 0;color:#e9c99b;font-size:13px}
 .item button{width:100%;margin-top:7px}
+.item .secondary-buy{background:#8cbbd8;color:#102536}
+.item .secondary-buy:hover{background:#b9e2f8}
 .item.locked{opacity:.7;border-style:dashed}
 .floater{position:fixed;pointer-events:none;font-weight:bold;color:#fff;text-shadow:0 2px 4px #000;font-size:21px;animation:floatUp .9s forwards;z-index:4}
 @keyframes floatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-65px)}}
@@ -183,14 +185,20 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 </div>
 <div class="cookie-buttons">
 <button onclick="saveGame()">💾 Save Game</button>
-<button id="clickUpgradeButton" onclick="buyClickPower()">⬆️ Upgrade Click</button>
+<button id="clickUpgradeButton" onclick="buyClickPowerAll()">⬆️ Buy Max Click Upgrades</button>
 <button onclick="resetGame()">🔄 Reset Game</button>
 </div>
 </section>
 
+<section class="panel" style="margin-top:15px;text-align:center">
+<h2>♾️ Rebirth / Infinity</h2>
+<p id="rebirthInfo">Reach 1e308 cookies to unlock your first rebirth.</p>
+<button id="rebirthButton" onclick="rebirth()" disabled>♾️ Rebirth</button>
+</section>
+
 <section class="top-grid">
 <div class="panel"><h2>🏭 Buildings</h2><div id="buildings"></div></div>
-<div class="panel"><h2>⭐ Special Upgrades</h2><div id="specialUpgrades"></div></div>
+<div class="panel"><h2>⭐ Special Upgrades</h2><button style="width:100%;margin-bottom:10px" onclick="buyAllSpecial()">Buy All Affordable Upgrades</button><div id="specialUpgrades"></div></div>
 <div class="panel"><h2>🎯 Achievements</h2><div id="achievements"></div></div>
 </section>
 
@@ -213,8 +221,10 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 <h2>📜 Game Tips</h2>
 <div class="item">🍪 Click the big cookie to earn cookies.</div>
 <div class="item">👆 Cursors automatically tap your cookie and earn cookies.</div>
-<div class="item">⭐ Buy repeatable building upgrades after owning 10 of that building. Each upgrade multiplies its production by 2.5x.</div>
-<div class="item">🏭 Buy more expensive buildings as your empire grows.</div>
+<div class="item">⭐ Upgrades make your buildings more powerful.</div>
+<div class="item">🏭 Buy All purchases as many buildings as you can afford.</div>
+<div class="item">♾️ Reach infinity to rebirth and unlock higher infinity tiers.</div>
+<div class="item">🛠️ Repeatable production upgrades get more expensive each time.</div>
 </div>
 </section>
 
@@ -339,45 +349,34 @@ const buildingData=[
 ];
 
 const buildings=buildingData.map((d,i)=>({name:d[0],icon:d[1],base:B(String(d[2])),baseCps:B(String(d[3])),count:0,multiplier:1,description:i>=9?"A powerful late-game cookie business.":""}));
-let cookies=B(0),totalCookies=B(0),clicks=0,clickPower=B(1),clickUpgradeCost=B(25);
+let cookies=B(0),totalCookies=B(0),clicks=0,clickPower=B(1),clickUpgradeCost=B(50);
 let globalMultiplier=1,clickFrenzyEnd=0;
+let rebirthCount=0;
 let buildingUpgradeLevels=buildingData.map(()=>0);
-
-function buildingUpgradeCost(b,i){
-return mul(b.base,mul(25,BigCookieNumber.pow(3,buildingUpgradeLevels[i]||0)));
-}
-function buyBuildingUpgrade(i){
-const b=buildings[i],cost=buildingUpgradeCost(b,i);
-if(b.count<10||cmp(cookies,cost)<0)return;
-cookies=sub(cookies,cost);
-buildingUpgradeLevels[i]=(buildingUpgradeLevels[i]||0)+1;
-b.multiplier*=2.5;
-update();saveGame();
-}
+function prestigeScale(){return B("1e"+(308*rebirthCount))}
+function rebirthTarget(){return B("1e"+(308*(rebirthCount+1)))}
+function rebirthTargetLabel(){return rebirthCount===0?"Infinity (1e308)":"Infinity "+["","²","³","⁴","⁵","⁶","⁷","⁸","⁹","¹⁰"][Math.min(rebirthCount+1,9)]+" (1e"+(308*(rebirthCount+1))+")"}
 
 const upgrades=[];
-const originalBuildingCount=46;
-buildingData.forEach((d,i)=>{
-if(i>=originalBuildingCount)return;
-upgrades.push({name:d[0]+" Production I",description:"Double "+d[0]+" production.",cost:mul(B(String(d[2])),12),building:i,factor:2,requirement:10,bought:false});
-upgrades.push({name:d[0]+" Production II",description:"Double "+d[0]+" production again.",cost:mul(B(String(d[2])),65),building:i,factor:2,requirement:25,bought:false});
+buildingData.slice(0,46).forEach((d,i)=>{
+upgrades.push({name:d[0]+" Production I",description:"Increase "+d[0]+" production by 50%.",cost:mul(B(String(d[2])),1200),building:i,factor:1.5,requirement:10,bought:false});
+upgrades.push({name:d[0]+" Production II",description:"Increase "+d[0]+" production by another 50%.",cost:mul(B(String(d[2])),12000),building:i,factor:1.5,requirement:25,bought:false});
 });
 upgrades.push(
-{name:"Better Fingers",description:"Double your clicking power.",cost:B(250),effect:"click2",bought:false},
-{name:"Mega Clicking",description:"Triple your clicking power.",cost:B(25000),effect:"click3",bought:false},
-{name:"Cookie Technology",description:"Increase all building production by 50%.",cost:B(500000),effect:"global",factor:1.5,bought:false},
-{name:"Industrial Revolution",description:"Double all building production.",cost:B(25000000),effect:"global",factor:2,bought:false},
-{name:"Intergalactic Baking",description:"Triple all building production.",cost:B(2500000000),effect:"global",factor:3,bought:false},
-{name:"Reality-Bending Recipes",description:"Multiply all production by 5.",cost:B("1e24"),effect:"global",factor:5,bought:false},
-{name:"Infinite Oven",description:"Multiply all production by 10.",cost:B("1e33"),effect:"global",factor:10,bought:false},
-{name:"Quantum Yeast Synthesis",description:"Multiply all production by 15.",cost:B("1e38"),effect:"global",factor:15,bought:false},
-{name:"Omnipotent Baking",description:"Multiply all production by 25.",cost:B("1e43"),effect:"global",factor:25,bought:false}
+{name:"Better Fingers",description:"Double your clicking power.",cost:B(250000),effect:"click2",bought:false},
+{name:"Mega Clicking",description:"Triple your clicking power.",cost:B(25000000),effect:"click3",bought:false},
+{name:"Cookie Technology",description:"Increase all building production by 25%.",cost:B(500000000),effect:"global",factor:1.25,bought:false},
+{name:"Industrial Revolution",description:"Increase all building production by 50%.",cost:B(25000000000),effect:"global",factor:1.5,bought:false},
+{name:"Intergalactic Baking",description:"Double all building production.",cost:B("2.5e13"),effect:"global",factor:2,bought:false},
+{name:"Reality-Bending Recipes",description:"Multiply all production by 2.5.",cost:B("1e26"),effect:"global",factor:2.5,bought:false},
+{name:"Infinite Oven",description:"Multiply all production by 3.",cost:B("1e36"),effect:"global",factor:3,bought:false},
+{name:"Quantum Yeast Synthesis",description:"Multiply all production by 4.",cost:B("1e42"),effect:"global",factor:4,bought:false},
+{name:"Omnipotent Baking",description:"Multiply all production by 5.",cost:B("1e48"),effect:"global",factor:5,bought:false}
 );
-
-buildingData.forEach((d,i)=>{
-if(i<originalBuildingCount)return;
-upgrades.push({name:d[0]+" Production I",description:"Double "+d[0]+" production.",cost:mul(B(String(d[2])),12),building:i,factor:2,requirement:10,bought:false});
-upgrades.push({name:d[0]+" Production II",description:"Double "+d[0]+" production again.",cost:mul(B(String(d[2])),65),building:i,factor:2,requirement:25,bought:false});
+buildingData.slice(46).forEach((d,j)=>{
+const i=j+46;
+upgrades.push({name:d[0]+" Production I",description:"Increase "+d[0]+" production by 50%.",cost:mul(B(String(d[2])),1200),building:i,factor:1.5,requirement:10,bought:false});
+upgrades.push({name:d[0]+" Production II",description:"Increase "+d[0]+" production by another 50%.",cost:mul(B(String(d[2])),12000),building:i,factor:1.5,requirement:25,bought:false});
 });
 
 const achievements=[
@@ -402,10 +401,10 @@ const achievements=[
 {name:"Absolute Perfection",description:"Buy The Absolute Cookie.",check:()=>buildings[45].count>=1}
 ];
 
-function buildingCost(b){return mul(b.base,BigCookieNumber.pow(1.15,b.count))}
+function buildingCost(b){return mul(mul(b.base,prestigeScale()),BigCookieNumber.pow(1.15,b.count))}
 function getCPS(){
 let total=B(0);
-buildings.forEach(b=>{total=add(total,mul(mul(b.baseCps,b.count),b.multiplier*globalMultiplier))});
+buildings.forEach(b=>{total=add(total,mul(mul(mul(b.baseCps,prestigeScale()),b.count),b.multiplier*globalMultiplier))});
 return total
 }
 function earn(amount){
@@ -420,19 +419,45 @@ document.getElementById("bigCookie").addEventListener("click",e=>{
 const power=mul(clickPower,Date.now()<clickFrenzyEnd?10:1);
 earn(power);clicks++;showFloater(e.clientX,e.clientY,"+"+format(power));update()
 });
-function buyBuilding(i){
-const b=buildings[i],cost=buildingCost(b);if(cmp(cookies,cost)<0)return;
-cookies=sub(cookies,cost);b.count++;update();saveGame()
+function buyBuilding(i){buyBuildingAll(i)}
+function buyBuildingAll(i){
+const b=buildings[i];let bought=0;
+while(bought<10000){const cost=buildingCost(b);if(cmp(cookies,cost)<0)break;cookies=sub(cookies,cost);b.count++;bought++}
+if(bought){update();saveGame()}
 }
-function buyClickPower(){
-if(cmp(cookies,clickUpgradeCost)<0)return;
-cookies=sub(cookies,clickUpgradeCost);clickPower=add(clickPower,mul(clickPower,.5));
-clickUpgradeCost=mul(clickUpgradeCost,1.65);update();saveGame()
+function buyClickPower(){buyClickPowerAll()}
+function buyClickPowerAll(){
+let bought=0;
+while(bought<10000&&cmp(cookies,clickUpgradeCost)>=0){cookies=sub(cookies,clickUpgradeCost);clickPower=add(clickPower,mul(clickPower,.12));clickUpgradeCost=mul(clickUpgradeCost,1.85);bought++}
+if(bought){update();saveGame()}
+}
+function buildingUpgradeCost(i){return mul(mul(buildings[i].base,prestigeScale()),mul(BigCookieNumber.pow(8,buildingUpgradeLevels[i]+1),500))}
+function buyBuildingUpgrade(i){
+if(buildings[i].count<10)return;const cost=buildingUpgradeCost(i);if(cmp(cookies,cost)<0)return;
+cookies=sub(cookies,cost);buildingUpgradeLevels[i]++;buildings[i].multiplier*=1.5;update();saveGame()
+}
+function buyAllSpecial(){
+let bought=0;
+upgrades.forEach((u)=>{const actualCost=mul(u.cost,prestigeScale());if(!u.bought&&cmp(cookies,actualCost)>=0&&(u.building===undefined||buildings[u.building].count>=u.requirement)){
+cookies=sub(cookies,actualCost);u.bought=true;bought++;
+if(u.building!==undefined)buildings[u.building].multiplier*=u.factor;
+else if(u.effect==="click2")clickPower=mul(clickPower,2);
+else if(u.effect==="click3")clickPower=mul(clickPower,3);
+else if(u.effect==="global")globalMultiplier*=u.factor;
+}});
+if(bought){update();saveGame()}
+}
+function rebirth(){
+if(cmp(cookies,rebirthTarget())<0)return;
+if(!confirm("Rebirth now? Your cookies, buildings, and purchased upgrades will reset. You will keep your rebirth tier and gain access to the next infinity scale."))return;
+rebirthCount++;cookies=B(0);totalCookies=B(0);clicks=0;clickPower=prestigeScale();clickUpgradeCost=mul(B(50),prestigeScale());globalMultiplier=1;
+buildings.forEach(b=>{b.count=0;b.multiplier=1});buildingUpgradeLevels=buildingData.map(()=>0);upgrades.forEach(u=>u.bought=false);
+update();saveGame()
 }
 function buySpecial(i){
-const u=upgrades[i];if(u.bought||cmp(cookies,u.cost)<0)return;
+const u=upgrades[i];const actualCost=mul(u.cost,prestigeScale());if(u.bought||cmp(cookies,actualCost)<0)return;
 if(u.building!==undefined&&buildings[u.building].count<u.requirement)return;
-cookies=sub(cookies,u.cost);u.bought=true;
+cookies=sub(cookies,actualCost);u.bought=true;
 if(u.building!==undefined)buildings[u.building].multiplier*=u.factor;
 else if(u.effect==="click2")clickPower=mul(clickPower,2);
 else if(u.effect==="click3")clickPower=mul(clickPower,3);
@@ -442,12 +467,10 @@ update();saveGame()
 function renderBuildings(){
 const box=document.getElementById("buildings");box.innerHTML="";
 buildings.forEach((b,i)=>{
-const cost=buildingCost(b),unlocked=i===0||cmp(totalCookies,mul(b.base,.55))>=0;
-const actualCps=mul(b.baseCps,b.multiplier*globalMultiplier),div=document.createElement("div");
-const upgradeCost=buildingUpgradeCost(b,i),upgradeLevel=buildingUpgradeLevels[i]||0;
-const buildingUpgradeHTML=`<p>Permanent building upgrade level: ${upgradeLevel}</p><p>Next upgrade: 2.5x production for this building (${format(upgradeCost)} cookies)</p><button ${b.count<10||cmp(cookies,upgradeCost)<0?"disabled":""} onclick="buyBuildingUpgrade(${i})">${b.count<10?"Need 10 owned":"Upgrade "+b.name+" (2.5x)"}</button>`;
+const cost=buildingCost(b),unlocked=i===0||cmp(totalCookies,mul(mul(b.base,.55),prestigeScale()))>=0;
+const actualCps=mul(mul(b.baseCps,prestigeScale()),b.multiplier*globalMultiplier),div=document.createElement("div");
 div.className="item"+(unlocked?"":" locked");
-div.innerHTML=`<h3>${b.icon} ${b.name}</h3><p>Owned: ${format(b.count)}</p><p>Produces: ${format(actualCps)} cookies/sec each</p><p>Total production: ${format(mul(actualCps,b.count))} cookies/sec</p><p>Cost: ${format(cost)} cookies</p>${unlocked?`<button ${cmp(cookies,cost)<0?"disabled":""} onclick="buyBuilding(${i})">Buy ${b.name}</button>`:`<p>🔒 Unlock at ${format(mul(b.base,.55))} lifetime cookies</p>`}${buildingUpgradeHTML}`;
+div.innerHTML=`<h3>${b.icon} ${b.name}</h3><p>Owned: ${format(b.count)}</p><p>Produces: ${format(actualCps)} cookies/sec each</p><p>Total production: ${format(mul(actualCps,b.count))} cookies/sec</p><p>Cost: ${format(cost)} cookies</p>${unlocked?`<button ${cmp(cookies,cost)<0?"disabled":""} onclick="buyBuildingAll(${i})">Buy All ${b.name}s</button><button class="secondary-buy" ${b.count<10||cmp(cookies,buildingUpgradeCost(i))<0?"disabled":""} onclick="buyBuildingUpgrade(${i})">Upgrade Production (Lv. ${buildingUpgradeLevels[i]}) — ${format(buildingUpgradeCost(i))}</button>`:`<p>🔒 Unlock at ${format(mul(mul(b.base,.55),prestigeScale()))} lifetime cookies</p>`}`;
 box.appendChild(div)
 })
 }
@@ -457,7 +480,7 @@ upgrades.forEach((u,i)=>{
 let unlocked=true,requirementText="";
 if(u.building!==undefined){unlocked=buildings[u.building].count>=u.requirement;requirementText="Requires "+u.requirement+" "+buildings[u.building].name+"s"}
 const div=document.createElement("div");div.className="item"+(unlocked?"":" locked");
-div.innerHTML=`<h3>${u.bought?"✅":"⭐"} ${u.name}</h3><p>${u.description}</p><p>${u.bought?"Purchased":format(u.cost)+" cookies"}</p>${!unlocked?`<p>🔒 ${requirementText}</p>`:""}<button ${u.bought||!unlocked||cmp(cookies,u.cost)<0?"disabled":""} onclick="buySpecial(${i})">${u.bought?"Purchased":"Buy Upgrade"}</button>`;
+div.innerHTML=`<h3>${u.bought?"✅":"⭐"} ${u.name}</h3><p>${u.description}</p><p>${u.bought?"Purchased":format(mul(u.cost,prestigeScale()))+" cookies"}</p>${!unlocked?`<p>🔒 ${requirementText}</p>`:""}<button ${u.bought||!unlocked||cmp(cookies,mul(u.cost,prestigeScale()))<0?"disabled":""} onclick="buySpecial(${i})">${u.bought?"Purchased":"Buy Upgrade"}</button>`;
 box.appendChild(div)
 })
 }
@@ -486,9 +509,9 @@ hand.style.setProperty("--angle",angle+"deg");
 hand.style.setProperty("--radius",radius);
 hand.style.setProperty("--delay",(-i*.11)+"s");
 hand.innerHTML=`<svg viewBox="0 0 24 32" aria-hidden="true">
-<g transform="translate(12, 16) rotate(155) translate(-9, -13)">
-<path d="M2 2 L2 23 L7 18 L11 26 L14 24.5 L10 16.5 L17 16.5 Z" fill="#ffffff" stroke="#111111" stroke-width="2.2" stroke-linejoin="miter"/>
-</g>
+  <g transform="translate(12, 16) rotate(155) translate(-9, -13)">
+    <path d="M2 2 L2 23 L7 18 L11 26 L14 24.5 L10 16.5 L17 16.5 Z" fill="#ffffff" stroke="#111111" stroke-width="2.2" stroke-linejoin="miter"/>
+  </g>
 </svg>`;
 box.appendChild(hand)
 }
@@ -503,24 +526,26 @@ document.getElementById("cookieRate").textContent=format(getCPS())+" cookies per
 document.getElementById("clicks").textContent=format(clicks);
 document.getElementById("buildingCount").textContent=buildings.reduce((a,b)=>a+b.count,0);
 document.getElementById("lifetime").textContent=format(totalCookies);
-document.getElementById("clickUpgradeButton").textContent="⬆️ Upgrade Click ("+format(clickUpgradeCost)+")";
+document.getElementById("clickUpgradeButton").textContent="⬆️ Buy Max Click Upgrades ("+format(clickUpgradeCost)+" next)";
 document.getElementById("clickUpgradeButton").disabled=cmp(cookies,clickUpgradeCost)<0;
+document.getElementById("rebirthInfo").textContent="Rebirths: "+rebirthCount+" | Current target: "+rebirthTargetLabel()+" cookies. Next run scales buildings to "+format(prestigeScale())+".";
+document.getElementById("rebirthButton").disabled=cmp(cookies,rebirthTarget())<0;
+document.getElementById("rebirthButton").textContent="♾️ Rebirth for Tier "+(rebirthCount+1);
 renderBuildings();renderUpgrades();renderAchievements();renderCursorHands()
 }
 function saveGame(){
-const data={economyVersion:2,lastSavedAt:Date.now(),cookies,totalCookies,clicks,clickPower,clickUpgradeCost,globalMultiplier,buildingUpgradeLevels,buildings:buildings.map(b=>({count:b.count,multiplier:b.multiplier})),upgrades:upgrades.map(u=>u.bought)};
+const data={lastSavedAt:Date.now(),cookies,totalCookies,clicks,clickPower,clickUpgradeCost,globalMultiplier,rebirthCount,buildingUpgradeLevels,buildings:buildings.map(b=>({count:b.count,multiplier:b.multiplier})),upgrades:upgrades.map(u=>u.bought)};
 localStorage.setItem("cookieEmpireSave",JSON.stringify(data))
 }
 function loadGame(){
 const saved=localStorage.getItem("cookieEmpireSave");if(!saved)return;
 try{
 const d=JSON.parse(saved);cookies=B(d.cookies||0);totalCookies=B(d.totalCookies||0);
-clicks=Number(d.clicks)||0;clickPower=B(d.clickPower||1);
-clickUpgradeCost=d.economyVersion>=2?B(d.clickUpgradeCost||25):mul(clickPower,25);
-globalMultiplier=Number(d.globalMultiplier)||1;
+clicks=Number(d.clicks)||0;clickPower=B(d.clickPower||1);clickUpgradeCost=B(d.clickUpgradeCost||50);
+globalMultiplier=Number(d.globalMultiplier)||1;rebirthCount=Number(d.rebirthCount)||0;
+if(Array.isArray(d.buildingUpgradeLevels))buildingUpgradeLevels=d.buildingUpgradeLevels.map(v=>Number(v)||0).concat(buildingData.map(()=>0)).slice(0,buildingData.length);
 if(Array.isArray(d.buildings))d.buildings.forEach((b,i)=>{if(buildings[i]){buildings[i].count=Number(b.count)||0;buildings[i].multiplier=Number(b.multiplier)||1}});
 if(Array.isArray(d.upgrades))d.upgrades.forEach((v,i)=>{if(upgrades[i])upgrades[i].bought=!!v});
-if(Array.isArray(d.buildingUpgradeLevels))d.buildingUpgradeLevels.forEach((v,i)=>{if(buildingUpgradeLevels[i]!==undefined)buildingUpgradeLevels[i]=Math.max(0,Number(v)||0)});
 const elapsed=Math.max(0,Math.min((Date.now()-(Number(d.lastSavedAt)||Date.now()))/1000,86400));
 const offline=mul(getCPS(),elapsed);
 if(cmp(offline,0)>0){cookies=add(cookies,offline);totalCookies=add(totalCookies,offline);document.getElementById("offlineStatus").textContent="🌙 While you were away: +"+format(offline)+" cookies!"}
