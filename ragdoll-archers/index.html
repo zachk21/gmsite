@@ -4,773 +4,632 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ragdoll Archers - ZKGames</title>
+<title>Ragdoll Archers: Dark Arena</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#202329;color:white;font-family:Arial;text-align:center}
-header{background:#292e35;padding:15px;border-bottom:3px solid #414750}
-h1{margin:0;font-size:27px;letter-spacing:2px}
+body{
+ margin:0;background:#070a12;color:#eaf3ff;
+ font-family:Arial,sans-serif;overflow-x:hidden;
+}
+#gameWrap{max-width:1200px;margin:auto;padding:14px}
+header{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;flex-wrap:wrap;margin-bottom:12px;
+}
+h1{margin:0;font-size:clamp(22px,4vw,34px);letter-spacing:2px;color:#7ceaff}
+h1 span{color:#a88aff}
 button{
- background:#414a55;color:white;border:1px solid #687481;
- padding:11px 17px;border-radius:7px;font-weight:bold;cursor:pointer;margin:4px
+ background:linear-gradient(135deg,#172b42,#101827);
+ border:1px solid #34516e;color:#eaf6ff;padding:11px 17px;
+ border-radius:9px;font-weight:bold;cursor:pointer;
+ transition:.15s;
 }
-button:hover{background:#596573}
+button:hover{border-color:#70eaff;filter:brightness(1.25)}
 button:disabled{opacity:.4;cursor:not-allowed}
-#game{display:block;width:min(1100px,98vw);height:auto;margin:10px auto;border:3px solid #505861;border-radius:8px;touch-action:none}
-#hud{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px}
-.stat{background:#30363e;padding:9px 17px;border-radius:7px;font-weight:bold}
-.stat span{color:#f5d66b}
-#bars{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin:8px}
-.barbox{width:210px;text-align:left;font-size:12px}
-.bar{height:13px;background:#454950;border-radius:8px;overflow:hidden;margin-top:4px}
-.fill{height:100%;width:100%}
-#healthFill{background:#e34d51}
-#staminaFill{background:#54c878}
-#message{color:#f5d66b;min-height:22px;font-weight:bold;margin:8px}
-.small{font-size:12px;color:#b8c1ca;line-height:1.7}
-#menuScreen{
- position:fixed;inset:0;background:#171b20ee;z-index:5;
- display:flex;align-items:center;justify-content:center;padding:15px;overflow:auto
+#hud{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:10px;
 }
-#menuPanel{
- width:min(720px,96vw);max-height:95vh;overflow:auto;
- background:#30363e;border:2px solid #66717d;border-radius:14px;padding:22px
+.stat{
+ background:#101827;border:1px solid #263d58;border-radius:9px;
+ padding:9px 12px;min-width:0;
 }
-#menuPanel h2{font-size:32px;margin:4px 0 8px}
-#menuPanel h3{margin:18px 0 8px;color:#f5d66b}
-#shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.shopItem{background:#252a30;border:1px solid #525c67;border-radius:9px;padding:12px}
-.shopItem p{font-size:13px;color:#c4ccd4;min-height:30px}
-.shopItem button{width:100%}
-#menuSkulls{color:#f5d66b;font-weight:bold;font-size:18px}
-#startButton{background:#498d52;font-size:20px;padding:14px 40px}
-#restartButton{display:none}
-@media(max-width:520px){
- #shop{grid-template-columns:1fr}
- #menuPanel{padding:13px}
- h1{font-size:21px}
+.stat small{display:block;color:#8299b5;font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.stat strong{font-size:19px}
+#bars{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.barbox{background:#111a29;border:1px solid #263d58;padding:8px 10px;border-radius:9px}
+.barlabel{font-size:11px;color:#a9bad0;margin-bottom:5px}
+.bar{height:12px;background:#050a12;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:100%;transition:width .12s}
+#healthFill{background:linear-gradient(90deg,#e33e5b,#ff8290)}
+#staminaFill{background:linear-gradient(90deg,#1ba8a6,#6af5d5)}
+canvas{
+ width:100%;display:block;border:1px solid #33465f;border-radius:12px;
+ background:#080e1b;box-shadow:0 0 35px #000b;
+ touch-action:none;
+}
+#controls{
+ margin-top:10px;padding:12px;background:#101827;
+ border:1px solid #263d58;border-radius:10px;color:#aebfd4;
+ font-size:13px;line-height:1.8;
+}
+kbd{background:#24364d;border:1px solid #49627d;border-radius:5px;padding:3px 7px;color:white}
+#overlay{
+ position:fixed;inset:0;background:#030610dd;z-index:5;
+ display:flex;align-items:center;justify-content:center;padding:15px;
+}
+.panel{
+ width:min(650px,100%);max-height:90vh;overflow:auto;
+ background:linear-gradient(145deg,#17243a,#0b111e);
+ border:1px solid #45617d;border-radius:17px;padding:25px;
+ box-shadow:0 0 65px #000;
+}
+.panel h2{font-size:30px;margin:0 0 8px;color:#80eaff}
+.panel p{color:#a9bad0;line-height:1.5}
+.menuButtons{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.menuButtons button{flex:1;min-width:130px}
+.primary{background:linear-gradient(135deg,#087f9e,#2851a1);border-color:#59dfff}
+.shopGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.shopItem{
+ background:#0b1423;border:1px solid #2d4563;border-radius:10px;padding:13px;
+}
+.shopItem h3{margin:0 0 5px;color:#d9edff;font-size:16px}
+.shopItem p{font-size:12px;margin:5px 0 10px}
+.shopItem button{width:100%;padding:9px}
+#shopTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hidden{display:none!important}
+@media(max-width:600px){
+ #hud{grid-template-columns:1fr 1fr}
+ #bars{grid-template-columns:1fr}
+ .shopGrid{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
-
-<header><h1>RAGDOLL ARCHERS</h1></header>
+<div id="gameWrap">
+<header>
+ <h1>RAGDOLL ARCHERS <span>· DARK ARENA</span></h1>
+ <div>
+  <button onclick="openShop()">ARMORY</button>
+  <button onclick="showMenu()">MENU</button>
+ </div>
+</header>
 
 <div id="hud">
- <div class="stat">💀 SKULLS: <span id="skulls">0</span></div>
- <div class="stat">WAVE: <span id="wave">1</span></div>
- <div class="stat">KILLS: <span id="kills">0</span></div>
- <div class="stat">ENEMIES: <span id="enemyCount">0</span></div>
+ <div class="stat"><small>Wave</small><strong id="wave">0</strong></div>
+ <div class="stat"><small>Enemies remaining</small><strong id="remaining">0</strong></div>
+ <div class="stat"><small>Skulls</small><strong id="skulls">0</strong></div>
+ <div class="stat"><small>Arrow type</small><strong id="arrowName">Normal</strong></div>
 </div>
 
 <div id="bars">
- <div class="barbox">❤️ HEALTH<div class="bar"><div class="fill" id="healthFill"></div></div></div>
- <div class="barbox">⚡ STAMINA<div class="bar"><div class="fill" id="staminaFill"></div></div></div>
+ <div class="barbox"><div class="barlabel">HEALTH</div><div class="bar"><div id="healthFill" class="fill"></div></div></div>
+ <div class="barbox"><div class="barlabel">STAMINA</div><div class="bar"><div id="staminaFill" class="fill"></div></div></div>
 </div>
 
-<canvas id="game" width="1100" height="570"></canvas>
-
-<div id="message">Defeat enemies and survive as long as possible!</div>
-
-<div>
- <button onclick="openMenu()">MAIN MENU</button>
- <button id="restartButton" onclick="startGame()">NEW RUN</button>
+<canvas id="game" width="1100" height="620"></canvas>
+<div id="controls">
+ <b>CONTROLS:</b>
+ <kbd>A</kbd> Hold to charge your bow · Release to fire
+ <kbd>W</kbd> Aim higher · <kbd>S</kbd> Aim lower ·
+ <kbd>SPACE</kbd> Jump
+ <br>
+ <b>TIP:</b> Fully charged arrows fly farther and hit harder. Jump to avoid incoming arrows.
+</div>
 </div>
 
-<p class="small">
- A = charge and fire arrow (release A to shoot) · W = aim up · S = aim down · SPACE = jump<br>
- Jump to collect the flying apples. Your archer cannot walk sideways.
-</p>
-
-<div id="menuScreen">
- <div id="menuPanel">
+<div id="overlay">
+ <div class="panel" id="menuPanel">
   <h2>RAGDOLL ARCHERS</h2>
-  <p>Survive waves of enemies. Earn skulls. Upgrade your archer.</p>
-  <div id="menuSkulls">💀 0 SKULLS</div>
-
-  <h3>ARMOR SHOP</h3>
-  <div id="shop">
-   <div class="shopItem">
-    <strong>Basic Armor</strong>
-    <p>Standard protection.</p>
-    <button disabled>OWNED</button>
-   </div>
-   <div class="shopItem">
-    <strong>Iron Armor</strong>
-    <p>Take 15% less damage.</p>
-    <button id="ironButton" onclick="buyArmor('iron')">BUY · 25 💀</button>
-   </div>
-   <div class="shopItem">
-    <strong>Steel Armor</strong>
-    <p>Take 30% less damage.</p>
-    <button id="steelButton" onclick="buyArmor('steel')">BUY · 70 💀</button>
-   </div>
-   <div class="shopItem">
-    <strong>Golden Armor</strong>
-    <p>Take 45% less damage.</p>
-    <button id="goldButton" onclick="buyArmor('gold')">BUY · 150 💀</button>
-   </div>
+  <p>Survive the Dark Arena. Defeat increasingly dangerous waves, collect skulls, unlock new arrows, and build your armor.</p>
+  <p style="color:#70eaff">A dark survival challenge awaits.</p>
+  <div class="menuButtons">
+   <button class="primary" onclick="startGame()">START SURVIVAL</button>
+   <button onclick="openShop()">OPEN ARMORY</button>
   </div>
-
-  <h3>ARROW SHOP</h3>
-  <div id="shop">
-   <div class="shopItem">
-    <strong>Normal Arrows</strong>
-    <p>Reliable standard arrows.</p>
-    <button id="normalButton" onclick="buyArrow('normal')">OWNED</button>
-   </div>
-   <div class="shopItem">
-    <strong>Heavy Arrows</strong>
-    <p>Deal extra damage.</p>
-    <button id="heavyButton" onclick="buyArrow('heavy')">BUY · 30 💀</button>
-   </div>
-   <div class="shopItem">
-    <strong>Fire Arrows</strong>
-    <p>Extra damage with a fiery effect.</p>
-    <button id="fireButton" onclick="buyArrow('fire')">BUY · 65 💀</button>
-   </div>
-   <div class="shopItem">
-    <strong>Triple Arrows</strong>
-    <p>Fire three arrows at once.</p>
-    <button id="tripleButton" onclick="buyArrow('triple')">BUY · 100 💀</button>
-   </div>
+ </div>
+ <div class="panel hidden" id="shopPanel">
+  <div id="shopTop"><h2>THE ARMORY</h2><strong id="shopSkulls">0 SKULLS</strong></div>
+  <p>Spend skulls to improve your archer. Purchases are saved on this device.</p>
+  <h3 style="color:#8ceaff">ARMOR</h3>
+  <div class="shopGrid" id="armorShop"></div>
+  <h3 style="color:#c5a5ff;margin-top:20px">ARROW TYPES</h3>
+  <div class="shopGrid" id="arrowShop"></div>
+  <div class="menuButtons"><button onclick="closeShop()">BACK TO GAME</button></div>
+ </div>
+ <div class="panel hidden" id="endPanel">
+  <h2 id="endTitle">DEFEATED</h2>
+  <p id="endText"></p>
+  <div class="menuButtons">
+   <button class="primary" onclick="startGame()">TRY AGAIN</button>
+   <button onclick="openShop()">ARMORY</button>
+   <button onclick="showMenu()">MAIN MENU</button>
   </div>
-
-  <h3>SELECT YOUR ARROWS</h3>
-  <select id="selectedArrow" onchange="saveSelectedArrow()" style="padding:10px;width:100%;background:#20252b;color:white">
-   <option value="normal">Normal Arrows</option>
-  </select>
-
-  <p><button id="startButton" onclick="startGame()">START GAME</button></p>
-  <p class="small">Your purchases and skulls are saved on this device.</p>
  </div>
 </div>
 
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
-const W=1100,H=570;
+const W=canvas.width,H=canvas.height;
+const $=id=>document.getElementById(id);
 
-let player,enemies=[],arrows=[],apples=[],particles=[];
-let platforms=[];
-let wave=1,kills=0,skulls=Number(localStorage.getItem("ragSkulls")||0);
-let gameOver=false,running=false;
-let spawnTimer=0,appleTimer=3,last=0;
-let keys={},charging=false,charge=0;
-let aimAngle=-.25;
-let selectedArrow=localStorage.getItem("ragArrow")||"normal";
-let ownedArrows=JSON.parse(localStorage.getItem("ragOwnedArrows")||'["normal"]');
-let armor=localStorage.getItem("ragArmor")||"basic";
-let jumpPressed=false;
-
-const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const rand=(a,b)=>a+Math.random()*(b-a);
+let mode="menu",last=0,keys={},charging=false,charge=0;
+let player,arrows=[],enemies=[],apples=[],particles=[],platforms=[];
+let wave=0,skulls=Number(localStorage.darkSkulls||0),kills=0;
+let spawnTimer=0,spawned=0,totalToSpawn=0,aim=-0.45;
+let arrowType=localStorage.darkArrow||"normal";
+let armor=localStorage.darkArmor||"cloth";
+let shopReturn="menu",shake=0;
+let bestWave=Number(localStorage.darkBest||0);
 
 const armorData={
- basic:{reduction:0,color:"#3698d0"},
- iron:{reduction:.15,color:"#929ca5"},
- steel:{reduction:.30,color:"#536b82"},
- gold:{reduction:.45,color:"#e1b94c"}
+ cloth:{name:"Cloth Armor",cost:0,reduction:0,color:"#8ba3b9"},
+ leather:{name:"Leather Armor",cost:35,reduction:.12,color:"#a76b3c"},
+ iron:{name:"Iron Armor",cost:100,reduction:.23,color:"#8c9cae"},
+ shadow:{name:"Shadow Armor",cost:220,reduction:.34,color:"#7556a8"},
+ gold:{name:"Royal Gold Armor",cost:450,reduction:.45,color:"#e8bd54"}
 };
-
 const arrowData={
- normal:{damage:20,speed:1,color:"#e8dfc9",cost:0},
- heavy:{damage:34,speed:.85,color:"#c9a46c",cost:30},
- fire:{damage:27,speed:1,color:"#ff7139",cost:65},
- triple:{damage:15,speed:.95,color:"#a9e4f5",cost:100}
+ normal:{name:"Normal",cost:0,damage:18,speed:780,color:"#d7e9ff",unlocked:true},
+ heavy:{name:"Heavy",cost:65,damage:34,speed:690,color:"#ffb15b"},
+ fire:{name:"Fire",cost:130,damage:29,speed:760,color:"#ff653e"},
+ triple:{name:"Triple",cost:240,damage:15,speed:750,color:"#7beaff"}
 };
-
-function saveData(){
- localStorage.setItem("ragSkulls",skulls);
- localStorage.setItem("ragArrow",selectedArrow);
- localStorage.setItem("ragOwnedArrows",JSON.stringify(ownedArrows));
- localStorage.setItem("ragArmor",armor);
-}
-
-function buildPlatforms(){
- platforms=[
-  {x:0,y:475,w:1100,h:95},
-  {x:65,y:395,w:210,h:22},
-  {x:510,y:370,w:180,h:22},
-  {x:825,y:405,w:210,h:22},
-  {x:335,y:285,w:170,h:20},
-  {x:720,y:260,w:175,h:20}
- ];
-}
-
-function makeBody(x,y,color,isEnemy=false,boss=false){
- return {
-  x,y,color,isEnemy,boss,
-  hp:boss?230+wave*18:75+wave*10,
-  maxHp:boss?230+wave*18:75+wave*10,
-  stamina:100,maxStamina:100,
-  vx:0,vy:0,angle:0,
-  tilt:0,tiltV:0,arm:0,armV:0,leg:0,legV:0,
-  walk:0,dead:false,deadTime:0,
-  dir:isEnemy?-1:1,
-  platformY:y,
-  cooldown:rand(.5,2),
-  armor:isEnemy&&Math.random()<.2,
-  hitFlash:0
- };
-}
-
-function createPlayer(){
- let p=makeBody(170,395-75,armorData[armor].color,false);
- p.hp=150;p.maxHp=150;
- p.stamina=100;p.maxStamina=100;
- p.dir=1;
- return p;
-}
-
-function openMenu(){
- running=false;
- document.getElementById("menuScreen").style.display="flex";
- refreshShop();
-}
-
-function refreshShop(){
- document.getElementById("menuSkulls").textContent="💀 "+skulls+" SKULLS";
- const armorPrices={iron:25,steel:70,gold:150};
- const armorNames={iron:"Iron Armor",steel:"Steel Armor",gold:"Golden Armor"};
- for(let a of ["iron","steel","gold"]){
-  let b=document.getElementById(a+"Button");
-  if(armor===a){b.textContent="EQUIPPED";b.disabled=true}
-  else if(armorData[a]&&armor=== "gold" ){b.textContent="OWNED · EQUIP";b.disabled=false}
-  else{
-   let owned=JSON.parse(localStorage.getItem("ragOwnedArmor")||'["basic"]');
-   b.textContent=owned.includes(a)?"EQUIP":`BUY · ${armorPrices[a]} 💀`;
-   b.disabled=false;
-  }
- }
- for(let a of ["normal","heavy","fire","triple"]){
-  let b=document.getElementById(a+"Button");
-  if(selectedArrow===a){b.textContent="SELECTED";b.disabled=false}
-  else if(ownedArrows.includes(a)){b.textContent="EQUIP";b.disabled=false}
-  else{b.textContent="BUY · "+arrowData[a].cost+" 💀";b.disabled=false}
- }
- let select=document.getElementById("selectedArrow");
- select.innerHTML="";
- for(let a of ownedArrows){
-  let op=document.createElement("option");
-  op.value=a;op.textContent=a.charAt(0).toUpperCase()+a.slice(1)+" Arrows";
-  select.appendChild(op);
- }
- select.value=selectedArrow;
-}
-
-function buyArmor(type){
- let prices={iron:25,steel:70,gold:150};
- let owned=JSON.parse(localStorage.getItem("ragOwnedArmor")||'["basic"]');
- if(owned.includes(type)){armor=type}
- else{
-  if(skulls<prices[type])return;
-  skulls-=prices[type];owned.push(type);
-  localStorage.setItem("ragOwnedArmor",JSON.stringify(owned));
-  armor=type;
- }
- saveData();refreshShop();updateHUD();
-}
-
-function buyArrow(type){
- if(ownedArrows.includes(type)){
-  selectedArrow=type;
- }else{
-  let cost=arrowData[type].cost;
-  if(skulls<cost)return;
-  skulls-=cost;ownedArrows.push(type);
-  selectedArrow=type;
- }
- saveData();refreshShop();updateHUD();
-}
-
-function saveSelectedArrow(){
- selectedArrow=document.getElementById("selectedArrow").value;
- saveData();refreshShop();
-}
-
-function startGame(){
- buildPlatforms();
- player=createPlayer();
- enemies=[];arrows=[];apples=[];particles=[];
- wave=1;kills=0;gameOver=false;running=true;
- spawnTimer=1;appleTimer=3;charge=0;charging=false;
- document.getElementById("menuScreen").style.display="none";
- document.getElementById("restartButton").style.display="inline-block";
- document.getElementById("message").textContent="Defeat the enemies!";
- updateHUD();
-}
+function ownedArrow(id){return id==="normal"||localStorage["darkOwn_"+id]==="yes"}
+function ownedArmor(id){return id==="cloth"||localStorage["darkOwnArmor_"+id]==="yes"}
 
 function updateHUD(){
- document.getElementById("skulls").textContent=skulls;
- document.getElementById("wave").textContent=wave;
- document.getElementById("kills").textContent=kills;
- document.getElementById("enemyCount").textContent=enemies.filter(e=>!e.dead).length;
- if(player){
-  document.getElementById("healthFill").style.width=clamp(player.hp/player.maxHp*100,0,100)+"%";
-  document.getElementById("staminaFill").style.width=clamp(player.stamina/player.maxStamina*100,0,100)+"%";
+ $("wave").textContent=wave;
+ $("remaining").textContent=Math.max(0,totalToSpawn-spawned+enemies.length);
+ $("skulls").textContent=skulls;
+ $("arrowName").textContent=arrowData[arrowType].name;
+ $("healthFill").style.width=Math.max(0,player?player.hp:100)+"%";
+ $("staminaFill").style.width=Math.max(0,player?player.stamina:100)+"%";
+}
+function save(){
+ localStorage.darkSkulls=skulls;
+ localStorage.darkArmor=armor;
+ localStorage.darkArrow=arrowType;
+ localStorage.darkBest=bestWave;
+}
+function showOnly(id){
+ ["menuPanel","shopPanel","endPanel"].forEach(x=>$(x).classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ $("overlay").classList.remove("hidden");
+}
+function showMenu(){mode="menu";showOnly("menuPanel")}
+function openShop(){
+ shopReturn=mode==="menu"?"menu":"game";
+ mode="shop";
+ buildShop();
+ showOnly("shopPanel");
+}
+function closeShop(){
+ $("overlay").classList.add("hidden");
+ mode=shopReturn;
+ if(mode==="menu")showMenu();
+}
+function buildShop(){
+ $("shopSkulls").textContent=skulls+" SKULLS";
+ $("armorShop").innerHTML="";
+ $("arrowShop").innerHTML="";
+ for(const [id,a] of Object.entries(armorData)){
+  let own=ownedArmor(id),equipped=armor===id;
+  let div=document.createElement("div");div.className="shopItem";
+  div.innerHTML=`<h3>${a.name}</h3><p>Damage reduction: ${Math.round(a.reduction*100)}%</p>
+   <button ${(!own&&skulls<a.cost)?"disabled":""}>${equipped?"EQUIPPED":own?"EQUIP":"BUY · "+a.cost+" SKULLS"}</button>`;
+  div.querySelector("button").onclick=()=>{
+   if(own){armor=id}
+   else if(skulls>=a.cost){skulls-=a.cost;localStorage["darkOwnArmor_"+id]="yes";armor=id}
+   save();buildShop();updateHUD();
+  };
+  $("armorShop").appendChild(div);
  }
- saveData();
+ for(const [id,a] of Object.entries(arrowData)){
+  let own=ownedArrow(id),equipped=arrowType===id;
+  let div=document.createElement("div");div.className="shopItem";
+  div.innerHTML=`<h3>${a.name} Arrows</h3><p>Damage: ${a.damage} · Speed: ${a.speed}</p>
+   <button ${(!own&&skulls<a.cost)?"disabled":""}>${equipped?"SELECTED":own?"EQUIP":"UNLOCK · "+a.cost+" SKULLS"}</button>`;
+  div.querySelector("button").onclick=()=>{
+   if(own)arrowType=id;
+   else if(skulls>=a.cost){skulls-=a.cost;localStorage["darkOwn_"+id]="yes";arrowType=id}
+   save();buildShop();updateHUD();
+  };
+  $("arrowShop").appendChild(div);
+ }
 }
 
-function spawnEnemy(){
- if(!running||gameOver)return;
- let alive=enemies.filter(e=>!e.dead).length;
- let maxEnemies=Math.min(2+Math.floor(wave/2),9);
- if(alive>=maxEnemies)return;
-
- let boss=wave>=3&&(Math.random()<Math.min(.12+wave*.018,.45));
- let possible=platforms.slice(1);
- let platform=possible[Math.floor(Math.random()*possible.length)];
- let x=rand(platform.x+25,platform.x+platform.w-25);
- let y=platform.y-70;
- let e=makeBody(x,y,boss?"#9c67d1":["#c96c63","#d4ad8a","#8a9b9e","#b4b4b4"][Math.floor(Math.random()*4)],true,boss);
- if(boss){e.maxHp=240+wave*25;e.hp=e.maxHp}
- enemies.push(e);
+function makePlayer(){
+ return {x:230,y:390,vx:0,vy:0,hp:100,stamina:100,onGround:false,
+  invuln:0,flash:0,angle:-.45};
 }
-
-function shoot(p,angle,power){
- if(!running||gameOver||p.dead||p.stamina<8)return;
- let data=arrowData[selectedArrow]||arrowData.normal;
- let count=selectedArrow==="triple"?3:1;
- for(let i=0;i<count;i++){
-  let spread=count===1?0:(i-1)*.075;
-  let a=angle+spread;
-  let speed=power*data.speed;
-  arrows.push({
-   x:p.x+34,y:p.y-43,
-   vx:Math.cos(a)*speed,
-   vy:Math.sin(a)*speed,
-   owner:p,life:5,damage:data.damage,
-   color:data.color,type:selectedArrow
-  });
- }
- p.stamina=Math.max(0,p.stamina-(selectedArrow==="heavy"?18:10));
+function buildArena(){
+ platforms=[
+  {x:90,y:500,w:920,h:38},
+  {x:150,y:390,w:210,h:17},
+  {x:720,y:390,w:230,h:17},
+  {x:450,y:315,w:190,h:15}
+ ];
+}
+function startGame(){
+ wave=0;kills=0;arrows=[];enemies=[];apples=[];particles=[];
+ player=makePlayer();buildArena();startWave();
+ mode="game";$("overlay").classList.add("hidden");
  updateHUD();
 }
-
-function beginCharge(){
- if(!running||gameOver||charging||player.stamina<8)return;
- charging=true;charge=0;
+function startWave(){
+ wave++;
+ spawned=0;
+ totalToSpawn=Math.min(3+Math.floor(wave*1.25),18);
+ spawnTimer=1.2;
+ if(wave%5===0)totalToSpawn+=Math.min(1+Math.floor(wave/10),3);
 }
-
-function releaseCharge(){
- if(!charging)return;
- charging=false;
- if(charge>5){
-  // Much greater launch speed and range than the previous version.
-  let power=850+charge*11;
-  shoot(player,aimAngle,power);
- }
- charge=0;
+function randomPlatform(){
+ let choices=platforms.slice(1);
+ return choices[Math.floor(Math.random()*choices.length)];
 }
-
-function jump(){
- if(!running||gameOver||!player||player.dead)return;
- if(player.stamina<15)return;
- if(Math.abs(player.vy)<1){
-  player.vy=-480;
-  player.stamina-=15;
- }
-}
-
-function onPlatform(p){
- for(let platform of platforms){
-  if(p.x>platform.x-15&&p.x<platform.x+platform.w+15&&
-     p.y+1>=platform.y-70&&p.y+1<=platform.y+10&&p.vy>=0){
-   if(p.y>=platform.y-70){
-    p.y=platform.y-70;p.vy=0;
-    return platform.y;
-   }
-  }
- }
- return null;
-}
-
-function moveBody(p,dt){
- if(p.dead){
-  p.deadTime+=dt;
-  p.vy+=950*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;
-  return;
- }
- p.vy+=950*dt;
- p.y+=p.vy*dt;
- p.x+=p.vx*dt;
- p.vx*=Math.pow(.9,dt*60);
-
- let landed=false;
- for(let platform of platforms){
-  if(p.x>platform.x-15&&p.x<platform.x+platform.w+15&&
-     p.y+70>=platform.y&&p.y+70<=platform.y+20&&p.vy>=0){
-   p.y=platform.y-70;p.vy=0;landed=true;break;
-  }
- }
- if(p.y+70>=475){
-  p.y=405;p.vy=0;landed=true;
- }
- p.stamina=Math.min(p.maxStamina,p.stamina+8*dt);
- p.cooldown=Math.max(0,p.cooldown-dt);
- p.hitFlash=Math.max(0,p.hitFlash-dt);
- p.walk+=Math.abs(p.vx)*dt*.02;
- p.tiltV+=(-p.tilt*7-p.tiltV*3)*dt;
- p.tilt+=p.tiltV*dt;
- p.armV+=(-p.arm*8-p.armV*3)*dt;
- p.arm+=p.armV*dt;
- p.legV+=(-p.leg*6-p.legV*3)*dt;
- p.leg+=p.legV*dt;
-}
-
-function enemyAI(e,dt){
- if(e.dead||gameOver)return;
- let dx=player.x-e.x;
- e.dir=dx<0?-1:1;
- e.angle=Math.atan2((player.y-40)-(e.y-40),Math.abs(dx));
- if(e.cooldown<=0){
-  let power=rand(650,850);
-  let angle=e.angle+rand(-.12,.12);
-  arrows.push({
-   x:e.x-30,y:e.y-43,
-   vx:-Math.cos(angle)*power,
-   vy:Math.sin(angle)*power,
-   owner:e,life:5,damage:e.boss?18:12,
-   color:"#e5d9c6",type:"normal"
-  });
-  e.cooldown=rand(1.5,2.6);
- }
-}
-
-function hitPart(a,p){
- let headX=p.x+p.tilt*7;
- if(Math.hypot(a.x-headX,a.y-(p.y-68))<18)return "head";
- if(Math.hypot(a.x-p.x,a.y-(p.y-39))<20)return "body";
- if(Math.hypot(a.x-(p.x-13),a.y-(p.y-8))<19)return "leg";
- if(Math.hypot(a.x-(p.x+13),a.y-(p.y-8))<19)return "leg";
- return null;
-}
-
-function damage(p,a,part){
- let amount=a.damage;
- if(part==="head")amount*=2;
- if(p===player)amount*=1-(armorData[armor]?.reduction||0);
- if(p.armor)amount*=.8;
- p.hp-=amount;
- p.vx+=Math.sign(a.vx)*100;
- p.vy-=85;
- p.tiltV+=Math.sign(a.vx)*rand(3,7);
- p.armV+=rand(-5,5);
- p.legV+=rand(-4,4);
- p.hitFlash=.15;
- burst(a.x,a.y,a.color,10);
-
- if(p.hp<=0){
-  p.hp=0;p.dead=true;p.vy=-140;
-  if(p===player){
-   gameOver=true;
-   document.getElementById("message").textContent="YOU WERE DEFEATED! Your skulls have been saved.";
-  }else{
-   let reward=p.boss?30+wave*3:5+Math.floor(wave/2);
-   skulls+=reward;kills++;
-   document.getElementById("message").textContent=(p.boss?"BOSS DEFEATED! ":"ENEMY DEFEATED! ")+"+"+reward+" skulls";
-   if(kills%5===0)wave++;
-   updateHUD();
-  }
- }
-}
-
-function updateArrows(dt){
- for(let a of arrows){
-  a.vy+=500*dt;
-  a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt;
-  let targets=a.owner===player?enemies:[player];
-  for(let p of targets){
-   if(p.dead||a.life<=0)continue;
-   let part=hitPart(a,p);
-   if(part){
-    damage(p,a,part);a.life=0;break;
-   }
-  }
-  if(a.y>470)a.life=0;
-  // Arrow can also hit the apples.
-  for(let apple of apples){
-   if(a.life>0&&Math.hypot(a.x-apple.x,a.y-apple.y)<16){
-    apple.life=0;a.life=0;
-    burst(apple.x,apple.y,"#f5d75b",12);
-   }
-  }
- }
- arrows=arrows.filter(a=>a.life>0&&a.x>-80&&a.x<1180);
-}
-
-function spawnApple(){
- apples.push({
-  x:rand(105,260),y:rand(440,510),
-  vy:rand(-105,-155),life:9,phase:rand(0,7),
-  type:Math.random()<.5?"health":"stamina"
+function spawnEnemy(boss=false){
+ let p=randomPlatform();
+ let side=Math.random()<.5?-1:1;
+ let x=side<0?Math.random()*90+20:Math.random()*90+990;
+ let y=p.y-70;
+ let hp=boss?150+wave*24:30+wave*7;
+ let kind=boss?"boss":(Math.random()<.28?"heavy":"normal");
+ enemies.push({
+  x,y,vx:0,vy:0,hp,maxHp:hp,boss,kind,
+  platform:p,shoot:1+Math.random()*2,
+  color:boss?"#a653d6":kind==="heavy"?"#d58b45":"#bd5369",
+  angle:Math.PI+(.25-Math.random()*.5),onGround:false,
+  wobble:Math.random()*6
  });
 }
-
-function updateApples(dt){
- for(let a of apples){
-  a.y+=a.vy*dt;
-  a.x+=Math.sin(a.phase+performance.now()*.001)*18*dt;
-  a.life-=dt;
-  if(Math.hypot(a.x-player.x,a.y-(player.y-35))<30){
-   if(a.type==="health")player.hp=Math.min(player.maxHp,player.hp+25);
-   else player.stamina=Math.min(player.maxStamina,player.stamina+35);
-   a.life=0;
-   document.getElementById("message").textContent=a.type==="health"?"HEALTH RESTORED!":"STAMINA RESTORED!";
-   burst(a.x,a.y,"#f4d85e",15);
-   updateHUD();
-  }
- }
- apples=apples.filter(a=>a.life>0&&a.y>-30);
+function jump(){
+ if(mode!=="game"||!player||player.stamina<22||!player.onGround)return;
+ player.vy=-610;player.onGround=false;player.stamina-=22;
+ burst(player.x,player.y+50,"#65eaff",9);
 }
-
-function burst(x,y,color,n){
+function fireArrow(){
+ if(mode!=="game"||!player)return;
+ let a=aim;
+ let power=.35+charge*.65;
+ let data=arrowData[arrowType];
+ let shots=arrowType==="triple"?[-.09,0,.09]:[0];
+ for(let offset of shots){
+  let angle=a+offset;
+  let speed=data.speed*power;
+  arrows.push({
+   x:player.x+Math.cos(angle)*45,
+   y:player.y+25+Math.sin(angle)*45,
+   vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+   damage:data.damage*power,color:data.color,
+   from:"player",life:3.5,type:arrowType
+  });
+ }
+ burst(player.x+Math.cos(a)*45,player.y+25+Math.sin(a)*45,data.color,7);
+ charge=0;charging=false;
+}
+function enemyFire(e){
+ let dx=player.x-e.x,dy=(player.y+25)-(e.y+25);
+ let angle=Math.atan2(dy,dx);
+ let speed=e.boss?440:390;
+ arrows.push({
+  x:e.x+Math.cos(angle)*35,y:e.y+25+Math.sin(angle)*25,
+  vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+  damage:e.boss?17:10,color:e.boss?"#d27aff":"#ff667d",
+  from:"enemy",life:4
+ });
+}
+function burst(x,y,color,n=10){
  for(let i=0;i<n;i++){
-  particles.push({x,y,vx:rand(-170,170),vy:rand(-170,170),life:rand(.25,.7),color});
+  let a=Math.random()*Math.PI*2,s=40+Math.random()*230;
+  particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,
+   life:.35+Math.random()*.65,color,size:2+Math.random()*4});
  }
 }
-
-function updateParticles(dt){
- for(let p of particles){
-  p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=250*dt;p.life-=dt;
- }
- particles=particles.filter(p=>p.life>0);
+function dropApple(x,y){
+ apples.push({x,y,vx:(Math.random()-.5)*90,vy:-300-Math.random()*100,
+  life:4,spin:Math.random()*6});
+}
+function damagePlayer(amount){
+ if(player.invuln>0)return;
+ let reduction=armorData[armor].reduction;
+ player.hp-=amount*(1-reduction);
+ player.invuln=.55;player.flash=.2;
+ shake=7;burst(player.x,player.y+25,"#ff5876",12);
+ if(player.hp<=0)gameOver();
+}
+function gameOver(){
+ mode="over";bestWave=Math.max(bestWave,wave-1);save();
+ $("endTitle").textContent="ARCHER DEFEATED";
+ $("endText").textContent=`You reached wave ${wave}, defeated ${kills} enemies, and collected ${skulls} skulls. Best wave: ${bestWave}.`;
+ showOnly("endPanel");
+}
+function winWave(){
+ let reward=12+wave*3;
+ skulls+=reward;save();
+ startWave();
+ burst(550,260,"#ffcf6a",35);
 }
 
 function update(dt){
- if(running&&!gameOver){
-  moveBody(player,dt);
-  if(charging){
-   charge=Math.min(100,charge+dt*45);
+ if(mode!=="game")return;
+ dt=Math.min(dt,.033);
+ if(player.invuln>0)player.invuln-=dt;
+ if(player.flash>0)player.flash-=dt;
+ player.stamina=Math.min(100,player.stamina+dt*15);
+ player.vy+=1450*dt;
+ player.y+=player.vy*dt;
+ player.onGround=false;
+ for(let p of platforms){
+  if(player.x>p.x-15&&player.x<p.x+p.w+15&&
+    player.y+65>=p.y&&player.y+65<=p.y+22&&player.vy>=0){
+   player.y=p.y-65;player.vy=0;player.onGround=true;
   }
-  for(let e of enemies){
-   moveBody(e,dt);
-   enemyAI(e,dt);
-  }
-  updateArrows(dt);
-  updateApples(dt);
-
-  spawnTimer-=dt;
-  appleTimer-=dt;
-  if(spawnTimer<=0){
-   spawnEnemy();
-   let maxEnemies=Math.min(2+Math.floor(wave/2),9);
-   spawnTimer=Math.max(.65,2.8-wave*.12);
-   if(enemies.filter(e=>!e.dead).length>=maxEnemies)spawnTimer=1.3;
-  }
-  if(appleTimer<=0){
-   spawnApple();appleTimer=rand(4.5,7);
-  }
-  enemies=enemies.filter(e=>!e.dead||e.deadTime<4);
-  if(Math.floor(performance.now()/500)%2===0)updateHUD();
  }
- updateParticles(dt);
+ if(player.y>H+100)damagePlayer(100);
+ if(charging)charge=Math.min(1,charge+dt*.62);
+ if(keys.KeyW)aim=Math.max(-1.45,aim-dt*1.45);
+ if(keys.KeyS)aim=Math.min(.35,aim+dt*1.45);
+ player.angle=aim;
+
+ spawnTimer-=dt;
+ if(spawned<totalToSpawn&&spawnTimer<=0){
+  spawnEnemy(wave%5===0&&spawned===0);
+  spawned++;spawnTimer=Math.max(.65,1.65-wave*.025);
+ }
+ for(let e of enemies){
+  e.wobble+=dt*3;
+  e.vy+=1350*dt;e.y+=e.vy*dt;
+  if(e.y+65>=e.platform.y&&e.vy>=0){e.y=e.platform.y-65;e.vy=0}
+  e.shoot-=dt;
+  if(e.shoot<=0&&Math.abs(e.x-player.x)<850){
+   enemyFire(e);e.shoot=e.boss?1.15:2.1+Math.random()*1.1;
+  }
+ }
+ for(let a of arrows){
+  a.vy+=350*dt;a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt;
+  if(a.from==="player"){
+   for(let e of enemies){
+    if(e.hp>0&&Math.hypot(a.x-e.x,a.y-(e.y+30))<35){
+     e.hp-=a.damage;
+     burst(a.x,a.y,a.color,8);a.life=0;
+     if(e.hp<=0){
+      kills++;skulls+=e.boss?35:5;
+      dropApple(e.x,e.y);
+      burst(e.x,e.y,e.color,24);
+     }
+     break;
+    }
+   }
+  }else if(Math.hypot(a.x-player.x,a.y-(player.y+25))<28){
+   damagePlayer(a.damage);a.life=0;
+  }
+ }
+ arrows=arrows.filter(a=>a.life>0&&a.x>-100&&a.x<W+100&&a.y>-100&&a.y<H+100);
+ enemies=enemies.filter(e=>e.hp>0);
+ for(let a of apples){
+  a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=90*dt;a.life-=dt;a.spin+=dt*5;
+  if(Math.hypot(a.x-player.x,a.y-(player.y+25))<55){
+   player.hp=Math.min(100,player.hp+18);a.life=0;
+   burst(a.x,a.y,"#72ffad",15);
+  }
+ }
+ apples=apples.filter(a=>a.life>0&&a.y>-80);
+ for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=280*dt;p.life-=dt}
+ particles=particles.filter(p=>p.life>0);
+ if(spawned>=totalToSpawn&&enemies.length===0)winWave();
+ shake=Math.max(0,shake-dt*25);
+ updateHUD();
 }
 
-function line(x1,y1,x2,y2,color,width){
- ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap="round";
- ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+function rounded(x,y,w,h,r,color){
+ ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
 }
-
 function drawBackground(){
  let g=ctx.createLinearGradient(0,0,0,H);
- g.addColorStop(0,"#a6d7e7");g.addColorStop(.75,"#dce5d1");g.addColorStop(1,"#b7ca91");
+ g.addColorStop(0,"#080e20");g.addColorStop(.6,"#15172b");g.addColorStop(1,"#090d17");
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-
- ctx.fillStyle="#94b68d";
- ctx.beginPath();ctx.moveTo(0,440);
- for(let x=0;x<=W;x+=50)ctx.lineTo(x,390+Math.sin(x*.008)*25);
- ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
-
- // Ground
- ctx.fillStyle="#718d4f";ctx.fillRect(0,475,W,95);
- ctx.fillStyle="#b8ca83";ctx.fillRect(0,475,W,8);
-
- // Raised platforms
- for(let p of platforms.slice(1)){
-  ctx.fillStyle="#806c4f";ctx.fillRect(p.x,p.y,p.w,p.h);
-  ctx.fillStyle="#b7a17a";ctx.fillRect(p.x,p.y,p.w,5);
-  ctx.fillStyle="#544936";ctx.fillRect(p.x,p.y+p.h-5,p.w,5);
-  for(let x=p.x+15;x<p.x+p.w;x+=35){
-   ctx.fillStyle="#9b835e";ctx.fillRect(x,p.y+7,5,8);
-  }
- }
- // Background trees
- for(let x=20;x<1100;x+=150){
-  ctx.fillStyle="#687e50";ctx.fillRect(x,310,13,165);
-  ctx.fillStyle="#638c62";
-  ctx.beginPath();ctx.arc(x+5,300,42,0,7);ctx.arc(x-18,325,30,0,7);ctx.arc(x+28,330,30,0,7);ctx.fill();
- }
-}
-
-function drawCharacter(p){
- let x=p.x,y=p.y,c=p.hitFlash>0?"#fff":p.color;
- ctx.save();
- ctx.translate(x,y);
- ctx.rotate(p.tilt*.35);
- // More articulated, narrow torso and long limbs
- let swing=Math.sin(p.walk)*.2+p.leg*.25;
-
- // Legs with separate joints
- line(0,-5,-13+swing*15,25,c,9);
- line(-13+swing*15,25,-19+swing*18,65,"#353c43",8);
- line(0,-5,14-swing*15,24,c,9);
- line(14-swing*15,24,20-swing*18,65,"#353c43",8);
- // Feet
- line(-19+swing*18,65,-29+swing*18,67,"#30343a",8);
- line(20-swing*18,65,30-swing*18,67,"#30343a",8);
-
- // Body and shoulder joints
- line(0,-48,0,-5,c,13);
- ctx.fillStyle="#222831";
- ctx.beginPath();ctx.arc(0,-5,6,0,7);ctx.fill();
-
- // Back arm
- line(0,-43,-19,-27,c,8);
- line(-19,-27,-25,-8,c,7);
- // Bow arm
- let bx=27,by=-50;
- line(0,-43,bx,by,c,8);
- line(bx,by,bx+7,by-5,c,7);
-
- // Bow
- ctx.strokeStyle="#6b472b";ctx.lineWidth=4;
- ctx.beginPath();ctx.moveTo(bx+10,by-25);
- ctx.quadraticCurveTo(bx+39,by,bx+10,by+25);ctx.stroke();
- line(bx+10,by-25,bx+10,by+25,"#f1e6d3",1.5);
-
- // Head and neck
- line(0,-48,0,-57,"#d6aa87",7);
- ctx.fillStyle="#e9bd99";
- ctx.beginPath();ctx.arc(0,-76,17,0,7);ctx.fill();
- ctx.strokeStyle="#9b735c";ctx.lineWidth=2;ctx.stroke();
- // Face
- ctx.fillStyle="#24282c";
- ctx.beginPath();ctx.arc(6,-79,2.5,0,7);ctx.fill();
- line(3,-69,9,-68,"#9c6653",1.5);
-
- // Armor
- if(p===player&&armor!=="basic"){
-  ctx.strokeStyle=armorData[armor].color;
-  ctx.lineWidth=5;
-  line(-8,-45,8,-45,armorData[armor].color,8);
-  line(-7,-35,7,-35,armorData[armor].color,8);
-  ctx.fillStyle=armorData[armor].color;
-  ctx.beginPath();ctx.arc(0,-76,18,Math.PI,Math.PI*2);ctx.fill();
- }
- if(p.boss){
-  ctx.strokeStyle="#e1c5ff";ctx.lineWidth=3;
-  ctx.beginPath();ctx.arc(0,-76,21,0,7);ctx.stroke();
- }
- ctx.restore();
-
- if(p.isEnemy&&!p.dead){
-  ctx.fillStyle="#333";ctx.fillRect(x-25,y-112,50,6);
-  ctx.fillStyle=p.boss?"#a64bea":"#e74e50";
-  ctx.fillRect(x-25,y-112,50*clamp(p.hp/p.maxHp,0,1),6);
-  if(p.boss){
-   ctx.fillStyle="#fff";ctx.font="bold 12px Arial";ctx.textAlign="center";
-   ctx.fillText("BOSS",x,y-119);
-  }
- }
-}
-
-function drawArrow(a){
- let angle=Math.atan2(a.vy,a.vx);
- ctx.save();ctx.translate(a.x,a.y);ctx.rotate(angle);
- line(-25,0,23,0,a.color,4);
- ctx.fillStyle=a.color;
- ctx.beginPath();ctx.moveTo(29,0);ctx.lineTo(17,-6);ctx.lineTo(17,6);ctx.fill();
- if(a.type==="fire"){
-  ctx.fillStyle="#ff6a27";ctx.beginPath();ctx.arc(-22,0,5,0,7);ctx.fill();
- }
- ctx.restore();
-}
-
-function drawApple(a){
- ctx.save();ctx.translate(a.x,a.y);
- ctx.fillStyle=a.type==="health"?"#e84b43":"#e7d24d";
- ctx.beginPath();ctx.arc(-6,0,10,0,7);ctx.arc(6,0,10,0,7);ctx.fill();
- line(0,-9,2,-17,"#67482d",3);
- ctx.fillStyle="#5d9e48";
- ctx.beginPath();ctx.ellipse(8,-14,7,3,-.5,0,7);ctx.fill();
- ctx.restore();
-}
-
-function draw(){
- drawBackground();
- if(player)drawCharacter(player);
- enemies.forEach(drawCharacter);
- apples.forEach(drawApple);
- arrows.forEach(drawArrow);
-
- for(let p of particles){
-  ctx.globalAlpha=clamp(p.life*2,0,1);
-  ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,4,0,7);ctx.fill();
+ // moon
+ let moon=ctx.createRadialGradient(820,115,5,820,115,95);
+ moon.addColorStop(0,"#d3dcff");moon.addColorStop(.25,"#7f8eb8");moon.addColorStop(1,"#272b50");
+ ctx.fillStyle=moon;ctx.beginPath();ctx.arc(820,115,65,0,Math.PI*2);ctx.fill();
+ // distant mountains
+ ctx.fillStyle="#111a30";
+ ctx.beginPath();ctx.moveTo(0,410);
+ for(let x=0;x<=W;x+=100)ctx.lineTo(x,280+Math.sin(x*.013)*55+Math.cos(x*.03)*25);
+ ctx.lineTo(W,510);ctx.lineTo(0,510);ctx.fill();
+ // distant fortress
+ ctx.fillStyle="#0c1426";
+ ctx.fillRect(400,230,250,180);
+ ctx.fillRect(425,190,35,50);ctx.fillRect(585,180,40,60);
+ ctx.fillRect(480,155,30,75);ctx.fillRect(540,155,30,75);
+ for(let x=420;x<640;x+=35){ctx.fillStyle="#26344e";ctx.fillRect(x,260,9,22)}
+ // stars
+ for(let i=0;i<55;i++){
+  let x=(i*197)%W,y=(i*83)%250;
+  ctx.fillStyle=i%3===0?"#8ddfff":"#7184aa";
+  ctx.globalAlpha=.25+Math.sin(performance.now()*.001+i)*.15;
+  ctx.fillRect(x,y,2,2);
  }
  ctx.globalAlpha=1;
-
- if(running&&!gameOver){
-  // Aim direction
-  let a=aimAngle;
-  let x=player.x+37,y=player.y-50;
-  ctx.strokeStyle="#ffffff99";ctx.lineWidth=2;ctx.setLineDash([5,7]);
-  ctx.beginPath();ctx.moveTo(x,y);
-  ctx.lineTo(x+Math.cos(a)*125,y+Math.sin(a)*125);ctx.stroke();
+ // mist
+ for(let i=0;i<5;i++){
+  let x=((performance.now()*.008+i*260)%(W+300))-150;
+  let mist=ctx.createRadialGradient(x,460,5,x,460,170);
+  mist.addColorStop(0,"#6b80a01a");mist.addColorStop(1,"#6b80a000");
+  ctx.fillStyle=mist;ctx.fillRect(x-170,300,340,300);
+ }
+}
+function drawPlatforms(){
+ for(let p of platforms){
+  let g=ctx.createLinearGradient(0,p.y,0,p.y+p.h);
+  g.addColorStop(0,"#53677c");g.addColorStop(.2,"#27374c");g.addColorStop(1,"#111b2b");
+  ctx.fillStyle=g;ctx.fillRect(p.x,p.y,p.w,p.h);
+  ctx.fillStyle="#8beaff";ctx.fillRect(p.x,p.y,p.w,3);
+  ctx.shadowColor="#45cfff";ctx.shadowBlur=12;
+  ctx.fillRect(p.x,p.y,p.w,2);ctx.shadowBlur=0;
+  for(let x=p.x+12;x<p.x+p.w-5;x+=34){
+   ctx.fillStyle="#60748a";ctx.fillRect(x,p.y+9,14,3);
+   ctx.fillStyle="#111a29";ctx.fillRect(x+4,p.y+19,5,5);
+  }
+  ctx.fillStyle="#080e18";ctx.fillRect(p.x,p.y+p.h-4,p.w,4);
+ }
+}
+function drawArcher(x,y,angle,color,isPlayer,boss=false,heavy=false,flash=0){
+ ctx.save();ctx.translate(x,y);
+ let bob=Math.sin(performance.now()*.006+x)*1.7;
+ ctx.translate(0,bob);
+ let armorColor=isPlayer?armorData[armor].color:color;
+ if(flash>0)armorColor="#ffffff";
+ // shadow
+ ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(0,68,25,7,0,0,Math.PI*2);ctx.fill();
+ // legs
+ ctx.lineCap="round";ctx.lineWidth=boss?11:8;
+ ctx.strokeStyle="#172234";
+ ctx.beginPath();ctx.moveTo(-7,39);ctx.lineTo(-13,59);ctx.lineTo(-19,65);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(7,39);ctx.lineTo(13,57);ctx.lineTo(20,64);ctx.stroke();
+ // boots
+ ctx.strokeStyle="#080d16";ctx.lineWidth=10;
+ ctx.beginPath();ctx.moveTo(-19,65);ctx.lineTo(-9,65);ctx.moveTo(20,64);ctx.lineTo(29,64);ctx.stroke();
+ // torso
+ let body=ctx.createLinearGradient(-15,0,15,0);
+ body.addColorStop(0,"#111b2b");body.addColorStop(.5,armorColor);body.addColorStop(1,"#101827");
+ ctx.fillStyle=body;
+ ctx.beginPath();ctx.moveTo(-13,5);ctx.lineTo(13,5);ctx.lineTo(16,39);ctx.lineTo(-15,39);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="#d5e3f4";ctx.lineWidth=1.5;ctx.stroke();
+ // chest plate
+ ctx.fillStyle=isPlayer?"#263d57":"#482c42";
+ ctx.beginPath();ctx.moveTo(-9,9);ctx.lineTo(9,9);ctx.lineTo(11,30);ctx.lineTo(-10,30);ctx.closePath();ctx.fill();
+ ctx.strokeStyle=armorColor;ctx.stroke();
+ // belt
+ ctx.fillStyle="#c2a66a";ctx.fillRect(-14,31,28,4);
+ // shoulder pads
+ ctx.fillStyle=armorColor;
+ ctx.beginPath();ctx.arc(-14,8,7,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.arc(14,8,7,0,Math.PI*2);ctx.fill();
+ // arms
+ ctx.strokeStyle=armorColor;ctx.lineWidth=7;
+ ctx.beginPath();ctx.moveTo(-12,12);ctx.lineTo(-22,28);ctx.lineTo(-17,36);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(12,12);ctx.lineTo(24,20);ctx.lineTo(28,26);ctx.stroke();
+ // head
+ ctx.fillStyle="#d6a982";ctx.beginPath();ctx.arc(0,-8,boss?15:12,0,Math.PI*2);ctx.fill();
+ // helmet
+ ctx.fillStyle=isPlayer?"#506d88":boss?"#6f3d9b":"#713f4e";
+ ctx.beginPath();ctx.arc(0,-10,boss?16:13,Math.PI,Math.PI*2);ctx.lineTo(boss?15:12,-4);ctx.lineTo(boss?-15:-12,-4);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#d8e7f4";ctx.fillRect(-8,-9,16,3);
+ // eyes
+ ctx.fillStyle="#ff526e";ctx.fillRect(4,-8,3,3);
+ // horns for boss
+ if(boss){
+  ctx.strokeStyle="#d8b5ff";ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(-10,-18);ctx.lineTo(-19,-32);ctx.moveTo(10,-18);ctx.lineTo(20,-32);ctx.stroke();
+ }
+ // bow
+ ctx.save();ctx.translate(28,22);ctx.rotate(angle);
+ ctx.strokeStyle=isPlayer?"#9eeaff":"#ffb1a2";ctx.lineWidth=4;
+ ctx.beginPath();ctx.moveTo(0,-22);ctx.quadraticCurveTo(19,0,0,22);ctx.stroke();
+ ctx.strokeStyle="#e9f3ff";ctx.lineWidth=1.2;
+ ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(0,22);ctx.stroke();
+ ctx.restore();
+ ctx.restore();
+}
+function drawArrow(a){
+ ctx.save();ctx.translate(a.x,a.y);ctx.rotate(Math.atan2(a.vy,a.vx));
+ ctx.shadowColor=a.color;ctx.shadowBlur=12;
+ ctx.strokeStyle=a.color;ctx.lineWidth=a.type==="heavy"?5:3;
+ ctx.beginPath();ctx.moveTo(-25,0);ctx.lineTo(17,0);ctx.stroke();
+ ctx.fillStyle="#e9f5ff";ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(10,-6);ctx.lineTo(10,6);ctx.fill();
+ ctx.strokeStyle="#b8d3e9";ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(-23,0);ctx.lineTo(-31,-6);ctx.moveTo(-23,0);ctx.lineTo(-31,6);ctx.stroke();
+ ctx.restore();
+}
+function drawApple(a){
+ ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.spin);
+ ctx.shadowColor="#57ff9d";ctx.shadowBlur=16;
+ ctx.fillStyle="#e94a51";ctx.beginPath();ctx.arc(-5,0,8,0,Math.PI*2);ctx.arc(5,0,8,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#5ee28b";ctx.beginPath();ctx.ellipse(5,-11,6,3,-.6,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#6a432a";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(1,-13);ctx.stroke();
+ ctx.restore();
+}
+function draw(){
+ ctx.save();
+ if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ drawBackground();drawPlatforms();
+ // player
+ if(player)drawArcher(player.x,player.y,aim,"#58c9ef",true,false,false,player.flash);
+ for(let e of enemies){
+  drawArcher(e.x,e.y,e.angle,e.color,false,e.boss,e.kind==="heavy");
+  let bw=e.boss?90:52;
+  rounded(e.x-bw/2,e.y-23,bw,6,3,"#111");
+  rounded(e.x-bw/2,e.y-23,bw*Math.max(0,e.hp/e.maxHp),6,3,e.boss?"#bd69ff":"#ff607b");
+  if(e.boss){
+   ctx.fillStyle="#e0b9ff";ctx.font="bold 12px Arial";ctx.textAlign="center";
+   ctx.fillText("ARENA BOSS",e.x,e.y-32);
+  }
+ }
+ for(let a of arrows)drawArrow(a);
+ for(let a of apples)drawApple(a);
+ for(let p of particles){
+  ctx.globalAlpha=Math.max(0,p.life);
+  ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size);
+ }
+ ctx.globalAlpha=1;
+ // aim guide
+ if(player&&mode==="game"){
+  let power=charging?charge:0;
+  let len=50+power*75;
+  ctx.strokeStyle="#a5eaff88";ctx.setLineDash([5,8]);ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(player.x+30,player.y+25);
+  ctx.lineTo(player.x+30+Math.cos(aim)*len,player.y+25+Math.sin(aim)*len);ctx.stroke();
   ctx.setLineDash([]);
-
-  // Charge meter
-  ctx.fillStyle="#333";ctx.fillRect(20,20,170,13);
-  ctx.fillStyle="#e7c650";ctx.fillRect(20,20,170*charge/100,13);
-  ctx.fillStyle="white";ctx.font="12px Arial";ctx.textAlign="left";
-  ctx.fillText("ARROW POWER",20,15);
+  if(charging){
+   rounded(30,25,150,12,6,"#17263b");
+   rounded(30,25,150*charge,12,6,"#68eaff");
+   ctx.fillStyle="#dffaff";ctx.font="12px Arial";ctx.fillText("BOW POWER",30,18);
+  }
  }
- if(gameOver){
-  ctx.fillStyle="#111a24cc";ctx.fillRect(0,0,W,H);
-  ctx.fillStyle="white";ctx.textAlign="center";
-  ctx.font="bold 48px Arial";ctx.fillText("GAME OVER",W/2,250);
-  ctx.font="22px Arial";ctx.fillText("Open the main menu to try again",W/2,292);
+ // wave announcement
+ if(mode==="game"&&spawned===0&&enemies.length===0){
+  ctx.textAlign="center";ctx.font="bold 27px Arial";ctx.fillStyle="#d5eaff";
+  ctx.fillText("WAVE "+wave,W/2,100);
  }
+ ctx.restore();
 }
 
 function loop(t){
- let dt=Math.min((t-last)/1000||0,.03);last=t;
- update(dt);draw();
- requestAnimationFrame(loop);
+ let dt=(t-last)/1000;last=t;
+ update(dt);draw();requestAnimationFrame(loop);
 }
+requestAnimationFrame(loop);
 
 document.addEventListener("keydown",e=>{
- if(["Space","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();
- if(keys[e.code])return;
- keys[e.code]=true;
-
- if(e.code==="KeyA")beginCharge();
- if(e.code==="KeyW")aimAngle=clamp(aimAngle-.10,-1.45,.85);
- if(e.code==="KeyS")aimAngle=clamp(aimAngle+.10,-1.45,.85);
- if(e.code==="Space"&&!jumpPressed){jump();jumpPressed=true}
+ if(["Space","KeyA","KeyW","KeyS"].includes(e.code))e.preventDefault();
+ if(keys[e.code])return;keys[e.code]=true;
+ if(e.code==="Space")jump();
+ if(e.code==="KeyA"&&mode==="game"){charging=true;charge=0}
+ if(e.code==="Escape"&&mode==="game")openShop();
 });
-
 document.addEventListener("keyup",e=>{
  keys[e.code]=false;
- if(e.code==="KeyA")releaseCharge();
- if(e.code==="Space")jumpPressed=false;
+ if(e.code==="KeyA"&&charging)fireArrow();
+});
+window.addEventListener("blur",()=>{
+ keys={};
+ if(charging&&mode==="game")fireArrow();
+});
+canvas.addEventListener("pointerdown",()=>{
+ if(mode==="game"&&!charging){charging=true;charge=0}
+});
+canvas.addEventListener("pointerup",()=>{
+ if(charging&&mode==="game")fireArrow();
+});
+canvas.addEventListener("pointercancel",()=>{
+ if(charging&&mode==="game")fireArrow();
 });
 
-// Touch and mouse charging controls for phones/tablets.
-canvas.addEventListener("pointerdown",e=>{
- if(!running||gameOver)return;
- charging=true;charge=0;
-});
-canvas.addEventListener("pointerup",()=>releaseCharge());
-canvas.addEventListener("pointercancel",()=>releaseCharge());
-
-refreshShop();
-buildPlatforms();
-player=createPlayer();
+buildArena();
+player=makePlayer();
 updateHUD();
-requestAnimationFrame(loop);
 </script>
 </body>
 </html>
