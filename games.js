@@ -69,23 +69,13 @@ window.games = [
   },
   {
     name: "Jungle Escape 3D",
-    description: "Run through a 3D jungle, dodge obstacles, jump, slide, and collect coins!",
+    description: "Run through an endless 3D jungle, dodge obstacles, jump, slide, and collect coins!",
     category: "Arcade",
     file: "temple-run-3d/index.html",
     icon: "🌴",
-    date: "2026-12-04",
+    date: "2026-12-18",
     new: true
-  },
-  {
-  name: "Jungle Escape 3D",
-  description: "Run through a 3D jungle, dodge obstacles, jump, slide, and collect coins!",
-  category: "Arcade",
-  file: "temple-run-3d/index.html",
-  icon: "🌴",
-  date: "2026-12-04",
-  new: true
-},
+  }
 ];
 
-// Check that the game list loaded correctly
 console.log("ZKGames loaded:", window.games.length, "games");
